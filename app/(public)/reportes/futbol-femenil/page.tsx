@@ -211,7 +211,7 @@ export default function ReporteFutbolFemenilPage() {
         </div>
       </section>
 
-      <footer className="rf-foot container">
+      <section className="rf-foot container" aria-label="Sobre el reporte">
         <div>
           <h2>Cómo citar este reporte</h2>
           <p>
@@ -229,7 +229,7 @@ export default function ReporteFutbolFemenilPage() {
           <h2>Más reportes</h2>
           <p>Aquí vivirán los siguientes reportes de Playbook Intelligence.</p>
         </div>
-      </footer>
+      </section>
     </main>
   );
 }
