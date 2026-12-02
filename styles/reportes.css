@@ -82,3 +82,30 @@
   .rf-formbox{padding:18px 16px 16px;}
   .rf-band .btn{width:100%;}
 }
+
+/* ——— Promoción en el sitio (barra superior, franja de la homepage,
+   tarjeta de la columna lateral, entrada del menú) ——— */
+.rf-topbar{background:var(--green);color:var(--ink-fixed);font-size:13px;font-weight:600;}
+.rf-topbar-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding-top:8px;padding-bottom:8px;text-align:center;}
+.rf-topbar a{color:var(--ink-fixed);text-decoration:underline;font-weight:700;white-space:nowrap;}
+
+.rf-homeband{background:var(--ink-fixed);color:#fff;padding:40px 0;}
+.rf-homeband-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;}
+.rf-homeband-title{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:clamp(28px,3.8vw,44px);line-height:1.04;margin:0 0 14px;color:#fff;}
+.rf-homeband-copy{font-size:16px;line-height:1.55;color:rgba(255,255,255,.86);margin:0 0 22px;max-width:56ch;}
+.rf-homeband-cta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;}
+.rf-homeband-cta span{font-size:13px;color:rgba(255,255,255,.75);}
+.rf-homeband-cover img{display:block;width:100%;height:auto;border-radius:6px;}
+
+.rf-sidecard-cover img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:12px;}
+.rf-sidecard-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gray-txt);margin:0 0 6px;}
+.rf-sidecard-title{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:20px;line-height:1.08;margin:0 0 8px;color:var(--ink);}
+.rf-sidecard-copy{font-size:13px;line-height:1.5;color:var(--gray-txt);margin:0 0 12px;}
+.rf-sidecard-btn{width:100%;}
+
+.nav-new{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:3px;background:var(--ink-fixed);color:var(--green);font-size:9.5px;font-weight:800;letter-spacing:.08em;line-height:1.5;vertical-align:middle;}
+
+@media(max-width:860px){
+  .rf-homeband{padding:28px 0;}
+  .rf-homeband-grid{grid-template-columns:minmax(0,1fr);gap:24px;}
+}

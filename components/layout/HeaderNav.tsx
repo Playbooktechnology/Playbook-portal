@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { REPORTE_FEMENIL_PATH } from '@/lib/reporte-femenil';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -224,6 +225,13 @@ export function HeaderNav({
           <TopicsPanel />
         </NavMenu>
 
+        {/* Reportes (2026-12-02): por ahora un solo reporte, así que es una
+            pestaña directa como LFA, no un menú. Antes de la regla porque es
+            algo que Playbook hace, no una alianza. */}
+        <Link className="navmenu-trigger" href={REPORTE_FEMENIL_PATH}>
+          Reportes<span className="nav-new">NUEVO</span>
+        </Link>
+
         {/* The standing rule is the structural signal that what follows is
             a different KIND of destination, not another peer link. */}
         <span className="nav-zone-rule" aria-hidden="true" />
@@ -301,6 +309,10 @@ export function HeaderNav({
               </a>
             ))}
           </section>
+
+          <Link className="nav-drawer-link" href={REPORTE_FEMENIL_PATH} onClick={close}>
+            Reportes<span className="nav-new">NUEVO</span>
+          </Link>
 
           <section className="nav-drawer-zone">
             <h2 className="nav-drawer-head">Alianzas</h2>
