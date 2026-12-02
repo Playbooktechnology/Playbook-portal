@@ -1,0 +1,84 @@
+/* /reportes/futbol-femenil — página del reporte femenil (Playbook
+   Intelligence × ISAC). Las superficies de color (encabezado negro, tarjetas
+   #E5EBF4, franja verde, caja blanca del formulario) son fijas en ambos
+   temas; solo las secciones sobre el papel siguen a --ink/--paper. */
+
+.rf-page{--rf-mist:#E5EBF4;}
+
+/* ——— Encabezado ——— */
+.rf-hero{background:var(--ink-fixed);color:#fff;padding:40px 0 56px;}
+.rf-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;}
+.rf-crumbs{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:18px;}
+.rf-kicker{color:var(--green);font-size:12px;font-weight:700;letter-spacing:.08em;margin:0 0 14px;}
+.rf-title{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:.005em;margin:0 0 18px;color:#fff;}
+.rf-lede{font-size:17px;line-height:1.55;color:rgba(255,255,255,.86);margin:0 0 28px;max-width:56ch;}
+.rf-hero-cover img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 18px 48px rgba(0,0,0,.45);}
+
+/* Caja blanca: fija en blanco en ambos temas, así que restablece los tokens
+   que el formulario hereda (texto, bordes) a sus valores claros. */
+.rf-formbox{--ink:#0a0a0a;--gray-txt:#6b6459;--rule:#E6DFD3;background:#fff;color:#0a0a0a;border-radius:10px;padding:22px 22px 18px;max-width:480px;}
+.rf-formbox .rf-form{max-width:100%;border:none;border-radius:0;padding:0;margin-bottom:26px;}
+.rf-formbox .rf-form .nl-fields{flex-direction:column;gap:8px;}
+.rf-formbox .nl-label{font-size:14px;font-weight:700;color:#0a0a0a;}
+.rf-formbox .rf-form input{border:2px solid #0a0a0a;border-radius:10px;min-height:46px;font-size:15px;padding:0 14px;color:#0a0a0a;background:#fff;}
+.rf-formbox .rf-form input:focus-visible{border-radius:10px;box-shadow:0 0 0 3px var(--green);}
+.rf-formbox .rf-form button{background:var(--green);color:var(--ink-fixed);border:1px solid var(--green);border-radius:10px;min-height:46px;font-size:15px;font-weight:700;width:100%;}
+.rf-formbox .rf-form .nl-success{color:#3f7d0a;padding:8px 0;}
+.rf-formbox .rf-form .nl-error{color:#a4232f;left:0;bottom:-20px;}
+.rf-note{font-size:13px;line-height:1.5;color:#332f27;margin:0;}
+.rf-sep{border:none;border-top:1px solid #E6DFD3;margin:14px 0;}
+.rf-spec{font-size:12px;font-weight:600;color:#6b6459;margin:14px 0 0;letter-spacing:.02em;}
+
+/* ——— Secciones ——— */
+.rf-h2{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0 0 10px;color:var(--ink);}
+.rf-sub{font-size:16px;color:var(--gray-txt);margin:0 0 26px;}
+
+.rf-audience{background:var(--rf-mist);padding:56px 0;}
+.rf-audience .rf-h2{color:#0a0a0a;}
+.rf-audience .rf-sub{color:#332f27;}
+.rf-cards{display:grid;gap:18px;}
+.rf-cards-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.rf-cards-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.rf-card{background:#fff;color:#0a0a0a;border-radius:8px;padding:22px;}
+.rf-card h3{font-size:17px;font-weight:700;line-height:1.3;margin:0 0 10px;}
+.rf-card p{font-size:15px;line-height:1.55;margin:0;color:#332f27;}
+
+.rf-questions{padding-top:56px;padding-bottom:16px;}
+.rf-qlist{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:22px;}
+.rf-qlist li{border-top:2px solid var(--ink);padding-top:12px;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink);}
+
+.rf-contents{padding-top:48px;padding-bottom:56px;}
+.rf-contents .rf-h2{margin-bottom:22px;}
+.rf-card-outline{background:transparent;color:var(--ink);border:2px solid var(--ink);}
+.rf-card-outline h3{color:var(--ink);}
+.rf-card-outline ul{margin:0;padding-left:18px;}
+.rf-card-outline li{font-size:14.5px;line-height:1.5;margin-bottom:8px;color:var(--ink);}
+
+/* ——— Franja de cierre ——— */
+.rf-band{background:var(--green);color:var(--ink-fixed);padding:40px 0;}
+.rf-band-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.rf-band-title{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0 0 6px;color:var(--ink-fixed);}
+.rf-band p{margin:0;font-size:17px;color:var(--ink-fixed);}
+.rf-band .btn{flex-shrink:0;}
+
+/* ——— Pie ——— */
+.rf-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:40px;padding-bottom:56px;}
+.rf-foot h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--ink);}
+.rf-foot p{font-size:14px;line-height:1.55;margin:0;color:var(--gray-txt);overflow-wrap:anywhere;}
+.rf-foot a{color:var(--ink);text-decoration:underline;}
+
+/* ——— Responsive ——— */
+@media(max-width:1020px){
+  .rf-cards-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:860px){
+  .rf-hero{padding:28px 0 40px;}
+  .rf-hero-grid{grid-template-columns:minmax(0,1fr);gap:28px;}
+  .rf-cards-3,.rf-cards-4,.rf-qlist,.rf-foot{grid-template-columns:minmax(0,1fr);}
+  .rf-band-inner{flex-direction:column;align-items:flex-start;}
+  .rf-formbox{max-width:none;}
+}
+@media(max-width:480px){
+  .rf-formbox{padding:18px 16px 16px;}
+  .rf-band .btn{width:100%;}
+}

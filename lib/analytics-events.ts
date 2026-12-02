@@ -152,7 +152,7 @@ export type PlaybookEvent =
  *   hub       a coverage hub (/coberturas/<slug>) — outside the list asked
  *             for, kept so those signups don't vanish into another bucket
  */
-export type NewsletterPlacement = 'header' | 'sidebar' | 'nota' | 'franja' | 'marcador' | 'edicion' | 'hub';
+export type NewsletterPlacement = 'header' | 'sidebar' | 'nota' | 'franja' | 'marcador' | 'edicion' | 'hub' | 'reporte';
 
 const EDITION_PRODUCTS = new Set<string>(['la-lana', 'futbol-business-review', 'infinitas']);
 
