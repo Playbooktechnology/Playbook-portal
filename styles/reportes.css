@@ -104,6 +104,12 @@
 .rf-sidecard-btn{width:100%;}
 
 .nav-new{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:3px;background:var(--ink-fixed);color:var(--green);font-size:9.5px;font-weight:800;letter-spacing:.08em;line-height:1.5;vertical-align:middle;}
+/* En el header de escritorio la etiqueta va como badge fuera del flujo: el
+   renglón ya no tiene ancho libre (ver la nota de 1181-1679px en
+   styles/responsive.css). En el menú de celular se queda en línea. */
+.nav-zones .navmenu-trigger:has(.nav-new){position:relative;}
+.nav-zones .nav-new{position:absolute;top:-7px;right:-8px;margin:0;font-size:8px;padding:0 4px;}
+.nav-zones .nav-zone-rule{margin:0 8px 0 10px;}
 
 @media(max-width:860px){
   .rf-homeband{padding:28px 0;}
