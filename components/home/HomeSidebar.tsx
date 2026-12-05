@@ -1,4 +1,5 @@
 import { NewsletterForm } from '@/components/shared/NewsletterForm';
+import { ReporteFemenilSideCard } from '@/components/reportes/ReporteFemenilPromos';
 import { DailyFigure } from './DailyFigure';
 import { DealsBoard } from './DealsBoard';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -65,6 +66,8 @@ export async function HomeSidebar() {
           successMessage="Te abrimos Substack para confirmar."
         />
       </section>
+      {/* Reporte femenil (dic. 2026): debajo del newsletter, sin fecha de salida. */}
+      <ReporteFemenilSideCard />
       {cifra && (
         <section className="side-module side-cifra" aria-labelledby="side-cifra-title">
           <div className="side-cifra-head">

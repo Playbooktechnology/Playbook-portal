@@ -72,8 +72,18 @@ const PLAZAS: HubPlaza[] = [
       label: 'Playbook: La LFA Finsus suma a Toros Edomex (2026-11-12)',
       url: 'https://www.playbook.la/articulo/la-lfa-finsus-suma-a-toros-edomex',
     } },
-  // The three announced expansion markets (Mérida, Cancún, Tijuana) were
-  // pulled from the list — publisher's call, 2026-09-08. Re-add them, still
+  // Presented 2026-12-01, debuts in 2027 at the Coliseo Maya (Universidad
+  // Anáhuac Cancún). The first of the brief's three expansion markets to
+  // become a real franchise, so it comes back with a team and a venue
+  // instead of the brief as its source.
+  { city: 'Cancún', region: 'Quintana Roo', state: 'Quintana Roo',
+    team: 'Makos de Cancún', venue: 'Coliseo Maya', status: 'anunciada',
+    source: {
+      label: 'Playbook: La LFA Finsus llega a Cancún con su novena franquicia (2026-12-01)',
+      url: 'https://www.playbook.la/articulo/la-lfa-finsus-llega-a-cancun-con-su-novena-franquicia',
+    } },
+  // The other two markets from the original brief (Mérida, Tijuana) stay
+  // off the list — publisher's call, 2026-09-08. Re-add them, still
   // sourced to BRIEF, the day there's something firmer to report than the
   // original brief's list of intended markets.
 ];
