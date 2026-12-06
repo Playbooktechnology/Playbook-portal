@@ -40,6 +40,11 @@ Never run Step 9 without an explicit yes in this session. No exceptions, no
      previa"*). An HTML file sent with `SendUserFile` did not open for the
      publisher in the app; the same file published as an Artifact did.
      Republish the same file path for each revision so the link stays put.
+   - **Above the draft, four lines the editor reads first** (Guillermo Mejía,
+     2026-12-06): the format chosen (A/B/C) and why; the Delta ficha
+     (`moat-check.md` §1) in its six lines; the Moat Check grade; and one line
+     per device saying which question it answers. If the honest format is A,
+     say what would be needed for B instead of padding the piece.
    - **Three or four title options**, the recommended one first, following
      `voice-and-style.md` §3 (searchable protagonist and event up front).
    - **Two or three cover options** (`images.md`), each labeled in the

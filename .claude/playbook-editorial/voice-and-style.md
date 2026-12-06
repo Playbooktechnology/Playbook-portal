@@ -418,6 +418,24 @@ the newsroom narrating its sourcing. Say where and what ("ganó en Londres"),
 and keep a date in the opening only when it is not the day of the news: a
 deadline, a start date, a past event the story turns on.
 
+**Open on two concrete facts that rub against each other** (guide «La Voz de
+Playbook 2026», Guillermo Mejía, 2026-12-06). A fact, the friction, then the
+piece moves. The wire shape "X anunció que Y" followed by a paragraph holding
+every number is what a summary sounds like, and four of the six openings audited
+that week had that shape, three with the date included ("Tigres anunció el 3 de diciembre
+a…"). The news still leads: this changes which fact goes first and how many
+figures ride with it, never whether the reader learns what happened in the
+first lines.
+
+| Suena a resumen | Suena a Playbook |
+|---|---|
+| "Tigres anunció a Yon de Luisa como nuevo presidente del club." | Tigres tiene su tercer presidente del año, y es el directivo que negociaba sus derechos desde Televisa. |
+| Un primer párrafo con todas las cifras. | Un hecho que deja la pregunta; las cifras, dosificadas en el desarrollo. |
+| "La verdadera historia de este acuerdo va mucho más allá…" | El dato o la decisión que muestra por qué importa. |
+
+Never announce a discovery before showing it ("Hay un detalle importante",
+"Aquí aparece una distinción fundamental"). Put the detail in the sentence.
+
 The cold open is one of the four kinds of paragraph that carries **no** bold
 lead-in (§5).
 
@@ -459,6 +477,23 @@ call). Readers skim the whole argument off them, so:
   guess from the section they're about to read, and reused across pieces they
   make the catalog read as a filled-in template.
 
+**Lead-ins observed doing no work, and what replaces them** (audit of published
+pieces, 2026-12-06, Guillermo Mejía). These are the `El movimiento` set under
+other names: a noun that names the slot instead of saying something.
+
+| Etiqueta | Dice algo |
+|---|---|
+| El anuncio: · El nombramiento: · La decisión: · La retirada: | El tercero del año: |
+| Las cuentas: · El dinero: · Los números: | A dónde va el dinero: |
+| El precedente: · El contexto: · El otro frente: | Lo que no compraba: |
+| Por qué importa en México: · Para México: · Y México: | (never a lead-in — §9) |
+
+The test: cover the paragraph and read only the lead-ins top to bottom. If
+they could head any other article in the section, rewrite them. The guide's
+standard for subheads applies here as well: write them as a journalist would
+say it ("LaLiga hasta cambió los horarios por China"), not as a consultant
+would file it ("Expansión de mercado asiático").
+
 **Five kinds of paragraph go without one**, in any product: the cold open, the
 device declarations, the `Foto: Playbook` captions, the Opinión bullets, and a
 **continuation paragraph inside a movement** (§2 — the lead-in marks where a
@@ -487,6 +522,18 @@ Opinión explains the mecanismo; it does not deliver a moraleja.
 **The Opinión closes on a statement, never on a question** (team directive,
 2026-10-08): the last sentence gives the consequence or the limit of the
 evidence. The closing-question tell is in §7 "Que no huela a IA".
+
+**Closers that became a tic** (audit, 2026-12-06): "Lo que hay que mirar
+es…" closed two of seven Opiniones audited in one week and "la pregunta previa… es"
+a third. Both hand the reader homework instead of the consequence, and
+`mirar` is not house vocabulary for analysing (use revisar, medir, seguir,
+comparar). Name the condition itself: who has to decide what, by when, at
+what number. *"El siguiente contrato tendrá que resolver quién garantiza la
+distribución"* is the shape.
+
+**The Opinión answers the ficha's last two lines** (`moat-check.md` §1): the
+interpretación nueva and the implicación for a named actor. If the ficha has
+neither, the piece is an A and carries no Opinión.
 
 ### How each format uses it
 
@@ -1088,6 +1135,16 @@ but when the honest answer is that the region has no stake, close on a global
 industry read. A tacked-on final sentence reaching for the region because the
 format seems to demand one reads as filler and tells the reader nothing.
 
+**The regional angle is never its own labelled movement** (Guillermo Mejía,
+2026-12-06). "Por qué importa en México:", "Para México:" and "Y México:"
+appeared as a closing movement in four of eleven pieces audited that week,
+which is the forced closer with a lead-in on top. One of them had to say that
+the Mexican league "aún no ha probado una operación así", which is a regional
+stake that does not exist. When the stake is real (a Mexican buyer in the
+ticket data, Caliente on Liga MX shirts), it enters in the movement where that
+actor or number belongs, in a sentence about the news. When it is not real,
+nothing replaces it.
+
 Worked example from that batch: the F1 quarter genuinely bears on the region,
 because a shrinking calendar makes the Gran Premio de México's confirmed date
 through 2028 worth more, so it kept the angle. Fox's advertising quarter, a
@@ -1187,7 +1244,7 @@ Length does not demonstrate depth. Selection does.
 
 ## 12. Checklist de publicación
 
-Run these sixteen before considering a piece done (guide, 2026-08-13, grown
+Run these nineteen before considering a piece done (guide, 2026-08-13, grown
 since). This is the last gate in both skills' decision flow.
 
 1. ¿Elegimos correctamente entre A, B, C y D? (`format-tiers.md` §1)
@@ -1222,6 +1279,16 @@ since). This is the last gate in both skills' decision flow.
     reportes" o sale de la nota. (`format-tiers.md` §6, `images.md`; desde
     2026-11-10, cuando cuatro notas de la semana anterior salieron con
     2Playbook en `Fuentes:` y la regla llevaba escrita desde septiembre.)
+
+17. ¿La ficha del Delta está completa y pasa las tres invalidaciones, y la
+    pieza pasa los tres gates del Moat Check? (`moat-check.md`; desde
+    2026-12-06.)
+18. ¿Los lead-ins dicen algo leídos solos, la apertura choca dos hechos en vez
+    de narrar un anuncio, y la región no tiene movimiento propio? (§4, §5, §9;
+    desde 2026-12-06.)
+19. ¿Cada gráfico responde una pregunta que la prosa no responde igual de
+    rápido, y ninguno repite cifras que ya están en el párrafo anterior?
+    (`dynamic-element-library.md` §1; desde 2026-12-06.)
 
 > **La definición final.** Playbook escribe para alguien que conoce el deporte
 > y quiere entender mejor su negocio. Abre con el movimiento, elimina el
