@@ -35,6 +35,47 @@ Enforced in code by `deviceBudgetFor` / `applyBodyDevices`, not just here.
 | 3–5 min | 2 devices |
 | 6+ min | 3 devices |
 
+### El gráfico responde una pregunta (y el formato pone el techo)
+
+(Guillermo Mejía, 2026-12-06, after an audit of the pieces published 26 Nov–4
+Dec. **This bounds everything below it in §1**: the `readingTime` table is the
+renderer's ceiling, the format is the editorial one, and the lower of the two
+wins.)
+
+| Formato | Gráficos |
+|---|---|
+| **A · Noticia breve** | Ninguno |
+| **B · Noticia Playbook** | 0 o 1. Un segundo solo si muestra algo que el primero y la prosa no muestran |
+| **C · Deep Dive** | 2 a 4, cada uno en la sección cuya pregunta responde |
+
+**Before declaring a device, write the question it answers** ("¿quién se
+queda con qué?", "¿qué no incluye el acuerdo?", "¿coinciden las cifras
+oficiales?"). The question goes in the draft presentation, one line per
+device. No question, no device.
+
+What the audit found, as patterns to refuse:
+
+- **`Tablero` as a recap.** Four tiles repeating the four figures of the
+  opening paragraph (LaLiga's accounts, the Women's World Cup first-day
+  sales). It shows nothing the reader did not just read. A `Tablero` earns
+  its place when the figures have not all appeared yet or only make sense
+  side by side.
+- **`Alineación` as a CV.** A person's previous jobs, or a fund's eight
+  portfolio assets, is biography (`voice-and-style.md` §11). Use it when the
+  list itself is the argument.
+- **`Calendario` of dates that change no decision** (a draw date and a final
+  date under a ticket-sales story).
+- **Two devices on a 350-word B.** With the Opinión box and the lead-ins, the
+  page reads as a template with text between the modules.
+
+And the shapes that did carry a delta, as the model: a `Ranking` setting five
+official athlete counts against each other (the sources disagree, which is
+the story); an `Alcance` of what an investor was and was not buying; a
+`Condiciones` of what still has to happen for a sale to close.
+
+**Every device names where its numbers come from** when they come from
+somewhere other than the article's primary source.
+
 **Plus one at any length when `priority: 5`.** A `priority: 5` story is the
 site's own signal for "most likely to lead the homepage" (`lib/rank.ts`'s hero
 selection) and should carry the fullest structure the format allows regardless
@@ -50,7 +91,7 @@ weight the way `priority` does.
 scan marks, inline figure highlights, bold count-ups), La Lana's `Ruta del
 dinero`, and the `Fuentes:` line.
 
-**An empty budget slot is a question the publisher will ask** (publisher,
+**An empty budget slot is a question the publisher will ask, inside the format's ceiling above** (publisher,
 2026-11-03 WTA × Hello Kitty and 2026-11-04 LMB × Fanki, both times *"revisa
 si vale la pena agregar otro recurso gráfico"*). On both runs the draft used
 one device on a 3-minute B whose budget was two, and the publisher had to ask
@@ -100,7 +141,8 @@ as a `Cronología`, a fee has a `Reparto` of who gets what or a `Cifra clave` fo
 the headline number, a signing has a `Jugada` for the two sides, a schedule
 change has a `Salto`, an earnings release is a `Resultados`.
 
-**Walk all twenty-nine shapes** before writing an article off as device-free,
+**Walk all twenty-nine shapes** (for a C, and for a B that has none yet; an A
+carries none and a B is complete with one) before writing an article off as device-free,
 especially on a `priority: 5` piece — exactly the story that should carry the
 richest structure. What stays strict is fabrication, not effort: never invent a
 milestone, a split, or a figure the piece doesn't already contain just to
