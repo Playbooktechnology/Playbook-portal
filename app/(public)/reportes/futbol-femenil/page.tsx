@@ -106,7 +106,10 @@ const CONTENTS = [
   },
 ];
 
-const CONTACT_EMAIL = 'hola@playbook.la';
+const CONTACT_EMAIL = 'guillermo@playbook.la';
+
+// El post de Substack donde vive el reporte, para quien ya está suscrito.
+const SUBSCRIBER_POST_URL = 'https://playbookmedia.substack.com/p/el-playbook-del-negocio-del-futbol';
 
 export default function ReporteFutbolFemenilPage() {
   return (
@@ -138,13 +141,15 @@ export default function ReporteFutbolFemenilPage() {
                 buttonLabel="Recibir el reporte"
                 successMessage="Te abrimos Substack para confirmar tu suscripción."
               />
+              <p className="rf-note">Te suscribes a Playbook y te llega al momento en tu correo.</p>
               <p className="rf-note">
-                Te abrimos Substack para confirmar tu suscripción a Playbook. El reporte llega en el correo
-                de bienvenida.
+                ¿Ya estás suscrito?{' '}
+                <a href={SUBSCRIBER_POST_URL} target="_blank" rel="noopener noreferrer">
+                  Ábrelo aquí
+                </a>
+                .
               </p>
-              <hr className="rf-sep" />
-              <p className="rf-note">¿Ya estás suscrito? Lo tienes en el correo del miércoles 2 de diciembre.</p>
-              <p className="rf-spec">PDF · 46 páginas · incluye metodología y anexos club por club</p>
+              <p className="rf-spec">Incluye el anexo con las marcas de cada club.</p>
             </div>
           </div>
 
@@ -211,24 +216,11 @@ export default function ReporteFutbolFemenilPage() {
         </div>
       </section>
 
-      <section className="rf-foot container" aria-label="Sobre el reporte">
-        <div>
-          <h2>Cómo citar este reporte</h2>
-          <p>
-            Playbook Intelligence e ISAC (2026). <em>{REPORTE_FEMENIL_TITLE}</em>.
-            playbook.la/reportes/futbol-femenil
-          </p>
-        </div>
-        <div>
-          <h2>¿Quieres una lectura para tu marca o tu club?</h2>
-          <p>
-            Escríbenos a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </p>
-        </div>
-        <div>
-          <h2>Más reportes</h2>
-          <p>Aquí vivirán los siguientes reportes de Playbook Intelligence.</p>
-        </div>
+      <section className="rf-foot container" aria-labelledby="rf-foot-title">
+        <h2 id="rf-foot-title">¿Quieres una lectura para tu marca o tu club?</h2>
+        <p>
+          Escríbele a Guillermo Mejía: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </p>
       </section>
     </main>
   );
