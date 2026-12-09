@@ -82,6 +82,14 @@ const PLAZAS: HubPlaza[] = [
       label: 'Playbook: La LFA Finsus llega a Cancún con su novena franquicia (2026-12-01)',
       url: 'https://www.playbook.la/articulo/la-lfa-finsus-llega-a-cancun-con-su-novena-franquicia',
     } },
+  // The tenth franchise, named in the Draft 2027 piece (2026-12-09); debuts
+  // in 2027. Same `state` as Mexicas: the map keeps CDMX 'establecida'.
+  { city: 'Ciudad de México', region: 'CDMX', state: 'Distrito Federal',
+    team: 'Panteras de Ciudad de México', status: 'anunciada',
+    source: {
+      label: 'Playbook: El Draft de una LFA Finsus más grande (2026-12-09)',
+      url: 'https://www.playbook.la/articulo/el-draft-de-una-lfa-finsus-mas-grande',
+    } },
   // The other two markets from the original brief (Mérida, Tijuana) stay
   // off the list — publisher's call, 2026-09-08. Re-add them, still
   // sourced to BRIEF, the day there's something firmer to report than the
