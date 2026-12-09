@@ -12,16 +12,32 @@ import { useEffect } from 'react';
 //
 // La marca en sessionStorage evita un bucle si por alguna razón el servidor
 // volviera a entregar el script (por ejemplo, si el middleware fallara).
+//
+// Al salir de la página (navegación del lado del cliente) vuelve a poner el
+// loader, para que el resto del sitio no se quede sin AdSense hasta la
+// siguiente carga completa.
 const KEY_PREFIX = 'pb-ad-free-reload:';
+const LOADER_SELECTOR = 'script[src*="adsbygoogle.js"]';
 
-export function AdRequestsPause() {
+function restoreLoader(clientId: string) {
+  if (document.querySelector(LOADER_SELECTOR)) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
+  document.head.appendChild(script);
+}
+
+export function AdRequestsPause({ clientId }: { clientId: string | null }) {
   useEffect(() => {
     const key = KEY_PREFIX + window.location.pathname;
-    const hasLoader = !!document.querySelector('script[src*="adsbygoogle.js"]');
+    const hasLoader = !!document.querySelector(LOADER_SELECTOR);
     try {
       if (!hasLoader) {
         window.sessionStorage.removeItem(key);
-        return;
+        return () => {
+          if (clientId) restoreLoader(clientId);
+        };
       }
       if (window.sessionStorage.getItem(key)) return;
       window.sessionStorage.setItem(key, '1');
@@ -30,6 +46,6 @@ export function AdRequestsPause() {
       return;
     }
     window.location.replace(window.location.href);
-  }, []);
+  }, [clientId]);
   return null;
 }
