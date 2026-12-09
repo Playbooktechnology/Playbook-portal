@@ -2,21 +2,34 @@
 
 import { useEffect } from 'react';
 
-type AdsByGoogle = unknown[] & { pauseAdRequests?: number };
+// Garantiza que una ruta de lib/ad-free-paths.ts quede sin AdSense también
+// cuando se llega navegando desde otra página del sitio. En una carga
+// directa el layout ya omite adsbygoogle.js; en navegación del lado del
+// cliente la biblioteca viene cargada de la página anterior y sus anuncios
+// a nivel de página (barra fija, viñeta) siguen vivos, y no hay forma
+// limpia de descargarla. Así que, si el script está presente, se recarga la
+// página una sola vez: el servidor la entrega sin el loader.
+//
+// La marca en sessionStorage evita un bucle si por alguna razón el servidor
+// volviera a entregar el script (por ejemplo, si el middleware fallara).
+const KEY_PREFIX = 'pb-ad-free-reload:';
 
-// Pausa las peticiones de AdSense mientras la página está montada y las
-// reanuda al salir. Cubre la navegación del lado del cliente hacia una ruta
-// de lib/ad-free-paths.ts: ahí adsbygoogle.js ya se cargó en la página
-// anterior, así que omitirlo en el layout no basta. `pauseAdRequests` es la
-// bandera documentada por Google para retener peticiones de anuncios.
 export function AdRequestsPause() {
   useEffect(() => {
-    const w = window as unknown as { adsbygoogle?: AdsByGoogle };
-    const ads = (w.adsbygoogle = w.adsbygoogle || ([] as AdsByGoogle));
-    ads.pauseAdRequests = 1;
-    return () => {
-      ads.pauseAdRequests = 0;
-    };
+    const key = KEY_PREFIX + window.location.pathname;
+    const hasLoader = !!document.querySelector('script[src*="adsbygoogle.js"]');
+    try {
+      if (!hasLoader) {
+        window.sessionStorage.removeItem(key);
+        return;
+      }
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, '1');
+    } catch {
+      // Sin sessionStorage no hay guarda contra el bucle: mejor no recargar.
+      return;
+    }
+    window.location.replace(window.location.href);
   }, []);
   return null;
 }

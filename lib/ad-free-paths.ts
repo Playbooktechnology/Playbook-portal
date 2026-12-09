@@ -7,8 +7,7 @@
 // la ruta está aquí, y app/layout.tsx omite el loader adsbygoogle.js para
 // esa petición. Eso cubre la carga directa de la página. Para quien llega
 // navegando desde otra página del sitio (el script ya está cargado), la
-// propia página monta AdRequestsPause, que pausa las peticiones de anuncios
-// mientras está en pantalla.
+// propia página monta AdRequestsPause, que la recarga una vez sin el loader.
 //
 // La vía oficial equivalente es "Exclusiones de página" en el panel de
 // AdSense; esta lista existe porque ese panel no es parte del repo.

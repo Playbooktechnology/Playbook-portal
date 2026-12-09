@@ -161,11 +161,15 @@ function nonCanonicalHostRedirect(request: NextRequest): URL | null {
 
 // NextResponse.next(), más la marca de "sin anuncios" para las rutas de
 // lib/ad-free-paths.ts. Para cualquier otra ruta es exactamente
-// NextResponse.next(), sin tocar los headers del request.
+// NextResponse.next(), salvo que el cliente haya mandado la marca.
 function next(request: NextRequest): NextResponse {
-  if (!AD_FREE_PATHS.has(request.nextUrl.pathname)) return NextResponse.next();
+  const adFree = AD_FREE_PATHS.has(request.nextUrl.pathname);
+  // La marca solo la pone el middleware: si un cliente la manda en otra
+  // ruta, se descarta en vez de dejarle apagar los anuncios.
+  if (!adFree && !request.headers.has(AD_FREE_HEADER)) return NextResponse.next();
   const headers = new Headers(request.headers);
-  headers.set(AD_FREE_HEADER, '1');
+  if (adFree) headers.set(AD_FREE_HEADER, '1');
+  else headers.delete(AD_FREE_HEADER);
   return NextResponse.next({ request: { headers } });
 }
 
