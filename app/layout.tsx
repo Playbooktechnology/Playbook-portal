@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Anton, Archivo, Inter, Roboto } from 'next/font/google';
 import Script from 'next/script';
+import { headers } from 'next/headers';
 import { AnalyticsClient } from '@/components/analytics/AnalyticsClient';
 import { getAdSenseConfig, getFundingChoicesPublisherId } from '@/lib/adsense';
+import { AD_FREE_HEADER } from '@/lib/ad-free-paths';
 import { DEFAULT_OG_IMAGE, OG_DEFAULTS } from '@/lib/og-image';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -220,7 +222,7 @@ const FUNDING_CHOICES_PRESENT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Not secret (same reasoning as GA4_MEASUREMENT_ID/ADSENSE_CLIENT_ID in
   // app/(public)/layout.tsx) -- read here, in the root layout, only because
   // Next.js requires beforeInteractive scripts to live there. Renders
@@ -242,6 +244,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // documented arrangement: load the library everywhere, let the CMP decide
   // what it may do. See lib/consent.ts for the site's consent model.
   const { clientId: adSenseClientId } = getAdSenseConfig();
+  // Rutas sin anuncios (lib/ad-free-paths.ts): el middleware marca la
+  // petición y aquí se omite el loader. Todas las rutas que usan este layout
+  // ya son dinámicas (force-dynamic), así que leer headers() no cambia cómo
+  // se renderiza ninguna.
+  const adFree = (await headers()).get(AD_FREE_HEADER) === '1';
 
   return (
     // suppressHydrationWarning: the theme-init script below sets
@@ -293,7 +300,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             parsing or render. React 19 hoists <script async src> into <head>
             and dedupes by src, so this stays exactly one tag per document
             even though the layout renders on every route. */}
-        {adSenseClientId && (
+        {adSenseClientId && !adFree && (
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adSenseClientId}`}

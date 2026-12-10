@@ -26,8 +26,9 @@
 .rf-formbox .rf-form .nl-success{color:#3f7d0a;padding:8px 0;}
 .rf-formbox .rf-form .nl-error{color:#a4232f;left:0;bottom:-20px;}
 .rf-note{font-size:13px;line-height:1.5;color:#332f27;margin:0;}
-.rf-sep{border:none;border-top:1px solid #E6DFD3;margin:14px 0;}
-.rf-spec{font-size:12px;font-weight:600;color:#6b6459;margin:14px 0 0;letter-spacing:.02em;}
+.rf-note + .rf-note{margin-top:6px;}
+.rf-note a{color:#0a0a0a;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+.rf-spec{font-size:12px;font-weight:600;color:#6b6459;margin:12px 0 0;padding-top:12px;border-top:1px solid #E6DFD3;letter-spacing:.02em;}
 
 /* ——— Secciones ——— */
 .rf-h2{font-family:var(--serif-display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0 0 10px;color:var(--ink);}
@@ -62,10 +63,21 @@
 .rf-band .btn{flex-shrink:0;}
 
 /* ——— Pie ——— */
-.rf-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:40px;padding-bottom:56px;}
+.rf-foot{text-align:center;padding-top:44px;padding-bottom:56px;}
 .rf-foot h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--ink);}
 .rf-foot p{font-size:14px;line-height:1.55;margin:0;color:var(--gray-txt);overflow-wrap:anywhere;}
 .rf-foot a{color:var(--ink);text-decoration:underline;}
+
+/* ——— Cromo del sitio oculto SOLO en esta página ———
+   La barra superior del reporte, el ticker («Playbook hoy» con la fecha) y
+   el bloque «Alcance» (cifras de audiencia del menú Nosotros) viven en el
+   layout compartido. Se apagan con :has() sobre .rf-page, que solo existe
+   en /reportes/futbol-femenil, así que el resto del sitio no cambia y no
+   hay que tocar el layout ni el header. Objetivo: título y formulario a la
+   vista sin scroll a 390px. */
+body:has(.rf-page) .rf-topbar,
+body:has(.rf-page) header.topbar .ticker,
+body:has(.rf-page) .navmenu-group:has(.nos-panel-stat){display:none;}
 
 /* ——— Responsive ——— */
 @media(max-width:1020px){
@@ -74,12 +86,18 @@
 @media(max-width:860px){
   .rf-hero{padding:28px 0 40px;}
   .rf-hero-grid{grid-template-columns:minmax(0,1fr);gap:28px;}
-  .rf-cards-3,.rf-cards-4,.rf-qlist,.rf-foot{grid-template-columns:minmax(0,1fr);}
+  .rf-cards-3,.rf-cards-4,.rf-qlist{grid-template-columns:minmax(0,1fr);}
   .rf-band-inner{flex-direction:column;align-items:flex-start;}
   .rf-formbox{max-width:none;}
 }
 @media(max-width:480px){
-  .rf-formbox{padding:18px 16px 16px;}
+  .rf-hero{padding:18px 0 32px;}
+  .rf-crumbs{margin-bottom:10px;}
+  .rf-kicker{font-size:11px;margin-bottom:10px;}
+  .rf-title{font-size:32px;margin-bottom:12px;}
+  .rf-lede{font-size:15px;line-height:1.5;margin-bottom:18px;}
+  .rf-formbox{padding:16px 16px 14px;}
+  .rf-formbox .rf-form{margin-bottom:22px;}
   .rf-band .btn{width:100%;}
 }
 
