@@ -3,6 +3,8 @@ import Image from 'next/image';
 import { SITE_URL } from '@/lib/site-url';
 import { OG_DEFAULTS } from '@/lib/og-image';
 import { NewsletterForm } from '@/components/shared/NewsletterForm';
+import { AdRequestsPause } from '@/components/ads/AdRequestsPause';
+import { getAdSenseConfig } from '@/lib/adsense';
 import {
   REPORTE_FEMENIL_COVER,
   REPORTE_FEMENIL_PATH,
@@ -114,6 +116,8 @@ const SUBSCRIBER_POST_URL = 'https://playbookmedia.substack.com/p/el-playbook-de
 export default function ReporteFutbolFemenilPage() {
   return (
     <main className="rf-page" id="reporte-futbol-femenil">
+      {/* Sin anuncios en esta página: ver lib/ad-free-paths.ts. */}
+      <AdRequestsPause clientId={getAdSenseConfig().clientId} />
       <header className="rf-hero">
         <div className="container rf-hero-grid">
           <div className="rf-hero-copy">
