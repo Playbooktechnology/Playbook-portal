@@ -137,13 +137,17 @@ inside a movement.
 | **Industry Shots Tier 2** | Una sola idea, dos o tres oraciones, sin opinión forzada. *(= format A; see §1.)* |
 | **La Lana del Deporte** | Apertura en frío, tres preguntas, seis a ocho secciones, cuentas en voz alta cuando ayudan, tres viñetas finales. |
 | **TFBR** | Una idea comercial destilada desde la experiencia del operador. Sin Opinión de Playbook. |
-| **Infinitas** | Mismo ADN, con lectura propia del deporte femenil y más aire cuando el análisis lo necesita. Puede adoptar A, B o C según la historia (guide, 2026-08-13). |
+| **Infinitas** | Mismo ADN, con lectura propia del deporte femenil y más aire cuando el análisis lo necesita. Una edición de Infinitas que llega de Substack se publica íntegra, como La Lana (§4, "Infinitas editions ship verbatim too"). A, B o C solo aplican a una nota de Infinitas escrita en el portal (guide, 2026-08-13; publisher, 2026-12-15). |
 
 **La estructura cambia. El criterio editorial no.**
 
 ---
 
 ## 3. Noticias / Infinitas — the B brief (and the A filing)
+
+(Since 2026-12-15 this section does not apply to an Infinitas edition ingested
+from Substack: those ship verbatim under §4. It still applies to an Infinitas
+note written in the portal.)
 
 (2026-08-13, superseding the fixed four-movement rule that used to live here.
 The information is the same; the count stopped being fixed.)
@@ -294,6 +298,26 @@ was written; what the portal adds is the design system around it. That is
    report what it flags — and never edit the author's text to satisfy it.
    The checker calibrates the portal's own drafting; an approved edition
    outranks it.
+
+**Infinitas editions ship verbatim too** (publisher, 2026-12-15). The
+2026-12-13 run treated the Brasil 2027 draw edition (952 words, three
+infographics, María José Archundia's byline) as a Noticias brief: it shipped a
+378-word summary with no images, no cover, `author: "Playbook"` and an
+Opinión de Playbook the author never wrote. An Infinitas edition from
+Substack follows the same contract as La Lana: points 1, 2, 3 and 5 above
+apply unchanged (text word-for-word, every image in place, 1 or 2 devices
+from its own numbers, `check-voice.mjs` informational). What differs:
+- **Byline:** the edition's own author, as she signs in the body, with
+  `mostrarAutor: true` (`fields-and-taxonomy.md`). Never `"Playbook"`.
+- **No Opinión de Playbook unless the edition has one.** Do not add one.
+- **No outside research** (`ingestion.md` Step 2) and no A/B/C routing.
+- **Edition chrome is not text:** the in-body title repeat (`<h1>`), the
+  "Leer este artículo te tomará" line and the "Por …" line are dropped,
+  because the article template prints the title, reading time and byline.
+  The Infinitas masthead banner is dropped like La Lana's.
+- **Fields stay Infinitas:** `source: "infinitas"`, `tagsProperty:
+  ["Infinitas"]`, the NEWS boleta lane, `tier: "D"` so the A/B/C word-count
+  gate does not judge a text nobody drafted.
 
 Conserve the three-question promise block when the edition carries it;
 conserve La Opinión de Playbook; adapt only presentation, annexes, metadata,

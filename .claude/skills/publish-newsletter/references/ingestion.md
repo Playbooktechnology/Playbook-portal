@@ -66,11 +66,11 @@ drafting anything.
 
 ## Step 2: Independent research
 
-**Applies to Noticias and Infinitas items. Does NOT apply to La Lana del
-Deporte** — its fact/analysis content tracks the source as written, never
+**Applies to Noticias items. Does NOT apply to La Lana del Deporte or to
+Infinitas editions** (verbatim since 2026-12-15, `format-tiers.md` §4) — its fact/analysis content tracks the source as written, never
 supplemented with outside research (see the La Lana note at the bottom).
 
-**Mandatory, always attempted, for every Noticias/Infinitas item.** Search for
+**Mandatory, always attempted, for every Noticias item.** Search for
 at least one concrete fact the Substack brief doesn't fully spell out: a
 number, a comparable deal size, a market or audience figure, relevant history
 (prior similar deals, past precedents), a regulatory detail, or a quote from an

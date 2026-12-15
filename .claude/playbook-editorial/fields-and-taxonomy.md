@@ -46,6 +46,11 @@ imageUrl, imageCredit`.
   edition's Substack byline names someone else, flag it in the run report
   instead of relabeling it. (Four editions went out with an empty author
   between 2026-09-04 and 2026-10-09; the rule was backfilled on all of them.)
+- **Infinitas editions carry their author's own byline** (publisher,
+  2026-12-15): `author` is the name she signs with in the edition (for
+  example `"María José Archundia Cabrera"`) and `mostrarAutor: true`. Never
+  `"Playbook"`, which is what the 2026-12-13 Brasil 2027 run wrote. If the
+  edition names no author, use its Substack byline and flag it in the report.
 - **`author: "Aldo Sales"`** — always pairs with `mostrarAutor: true` and with
   **no** `Opinión de Playbook` box (`format-tiers.md` §3b's TFBR attribution
   note carries the exact rule and its rationale).
