@@ -14,6 +14,7 @@
     "db:reset-editor-password": "tsx scripts/reset-editor-password.ts",
     "publish:newsletter": "tsx scripts/publish-newsletter.ts",
     "test:frescura": "tsx --tsconfig scripts/tsconfig.test.json scripts/test-frescura.ts",
+    "test:radar": "tsx --tsconfig scripts/tsconfig.test.json scripts/test-radar.ts",
     "marcador:validar": "tsx scripts/validate-marcador.ts",
     "hilos:validar": "tsx scripts/validate-hilos.ts",
     "marcador:add": "tsx scripts/marcador-add.ts",
