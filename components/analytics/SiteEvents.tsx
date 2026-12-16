@@ -74,7 +74,7 @@ export function SiteEvents() {
           trackEvent(name, {
             hilo_id: declared.getAttribute('data-radar-hilo') || undefined,
             posicion: Number(declared.getAttribute('data-radar-posicion')) || undefined,
-            modo: declared.getAttribute('data-radar-modo') || undefined,
+            paso_cascada: Number(declared.getAttribute('data-radar-paso-cascada')) || undefined,
           });
           return;
         }

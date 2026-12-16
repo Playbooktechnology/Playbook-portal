@@ -138,18 +138,19 @@ export type PlaybookEvent =
   | 'related_click'
   | 'outbound_substack'
   | 'studio_lead'
-  // ---- El Radar (Fase 6, 2026-12-16). Not `hp_`-prefixed like the rest of
-  // the homepage-module family above, by explicit request of the brief
-  // (`radar_click`/`radar_click_ver_todos`, not `hp_click_radar`): it
-  // replaces `hp_click_marcador`, which no longer fires now that the module
-  // is gone from the home. `radar_click` carries its own params instead of
-  // the generic position/item_id pair — see HOMEPAGE_EVENTS' comment below
-  // and SiteEvents.tsx — because the question this answers is not just
-  // "which slot" but "which hilo, and was the module even showing hilos or
-  // a fallback that day". `posicion` is 1-4 regardless of modo; `hilo_id`
-  // holds the hilo's id in modo `hilos` and the article's id in either
-  // respaldo (there is no hilo to name — still useful to know what got
-  // clicked).
+  // ---- El Radar (Fase 6, 2026-12-16; params corregidos 2026-12-16). Not
+  // `hp_`-prefixed like the rest of the homepage-module family above, by
+  // explicit request of the brief (`radar_click`/`radar_click_ver_todos`,
+  // not `hp_click_radar`): it replaces `hp_click_marcador`, which no
+  // longer fires now that the module is gone from the home. `radar_click`
+  // carries its own params instead of the generic position/item_id pair —
+  // see HOMEPAGE_EVENTS' comment below and SiteEvents.tsx — because the
+  // question this answers is not just "which slot" but "which hilo, and
+  // which step of the cascade (lib/radar.ts's construirRadar) filled this
+  // row". `posicion` is 1-4; `paso_cascada` is 1 (3+ notes/14d), 2 (2
+  // notes/14d), 3 (30-day window) or 4 (category fallback) — there is no
+  // more "modo" param: the most-read/most-recent fallbacks were removed
+  // 2026-12-16, the module hides entirely instead.
   | 'radar_click'
   | 'radar_click_ver_todos';
 
