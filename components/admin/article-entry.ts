@@ -124,6 +124,9 @@ export function toPreviewArticle(data: ArticleEntry['data']): Article {
     bodyHtml: null,
     sourceUrl: null,
     tagsProperty: [],
+    // Not CMS-editable yet (El Radar proposes it at publish time, see
+    // publish-sourced-article); inert placeholder like the others here.
+    hilo: null,
     // Not graded: the CMS has no boleta form yet (2026-08-20 — the
     // reclassification pass fills these from scripts/reclassify-rank.ts).
     // Null, not 0: 0 is a real score on the 0-99 scale, "ungraded" is not.

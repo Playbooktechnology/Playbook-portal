@@ -1,0 +1,188 @@
+[
+  {
+    "id": "mundial-femenil-2027",
+    "nombre": "Mundial Femenil Brasil 2027",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Mundial Femenil"]
+    },
+    "exclusiones": {
+      "palabras_titulo": ["2031", "1971"]
+    },
+    "activo": true
+  },
+  {
+    "id": "mundial-femenil-2031",
+    "nombre": "Camino a México-EE.UU. 2031 (Mundial Femenil)",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Mundial Femenil 2031"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "derechos-tv",
+    "nombre": "Derechos de TV: quién vende y quién compra",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": [
+        "derechos de TV",
+        "derechos de transmisión",
+        "sublicencia",
+        "vende su TV",
+        "licencia de TV"
+      ]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "apuestas",
+    "nombre": "Las apuestas deportivas, bajo la lupa",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": [
+        "apuestas",
+        "Kalshi",
+        "Polymarket",
+        "Betano",
+        "Sportingbet",
+        "CloudWalk"
+      ]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "liga-mx-gobernanza",
+    "nombre": "Quién manda en la Liga MX",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": [
+        "Liga MX gobernanza",
+        "Liga MX gobierno corporativo",
+        "Avenue Capital",
+        "Tigres apuesta por Yon de Luisa"
+      ]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "mundial-2030",
+    "nombre": "El negocio del Mundial 2030-2034",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Mundial 2030", "Mundial 2034"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "super-bowl",
+    "nombre": "Super Bowl LXI: el negocio detrás",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Super Bowl"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "nba-expansion",
+    "nombre": "La expansión de la NBA",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": [
+        "NBA Europe",
+        "Expansión de la NBA",
+        "franquicia de la NBA",
+        "arenas de NBA"
+      ]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "duenos-futbol-ingles",
+    "nombre": "Dueños que entran y salen del fútbol inglés",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": [
+        "Manchester City",
+        "Liverpool",
+        "Chelsea",
+        "Newcastle",
+        "Clearlake",
+        "FSG"
+      ]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "nike",
+    "nombre": "El relanzamiento de Nike",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Nike"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "fox-sports-mx",
+    "nombre": "Fox Sports México se transforma",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Fox Sports México", "Nación Deportes"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  },
+  {
+    "id": "tenis-femenil-patrocinios",
+    "nombre": "El tenis femenil busca nuevos patrocinadores",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["WTA", "Hello Kitty", "US Open"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
+    },
+    "activo": true
+  }
+]

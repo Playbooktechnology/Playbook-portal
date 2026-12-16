@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "tsx scripts/validate-marcador.ts && next build",
-    "vercel-build": "tsx scripts/predeploy-migrate.ts && tsx scripts/validate-marcador.ts && next build",
+    "build": "tsx scripts/validate-marcador.ts && tsx scripts/validate-hilos.ts && next build",
+    "vercel-build": "tsx scripts/predeploy-migrate.ts && tsx scripts/validate-marcador.ts && tsx scripts/validate-hilos.ts && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -15,6 +15,7 @@
     "publish:newsletter": "tsx scripts/publish-newsletter.ts",
     "test:frescura": "tsx --tsconfig scripts/tsconfig.test.json scripts/test-frescura.ts",
     "marcador:validar": "tsx scripts/validate-marcador.ts",
+    "hilos:validar": "tsx scripts/validate-hilos.ts",
     "marcador:add": "tsx scripts/marcador-add.ts",
     "marcador:destacado": "tsx scripts/marcador-destacado.ts",
     "marcador:pendientes": "tsx scripts/marcador-pendientes.ts",
