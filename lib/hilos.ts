@@ -74,7 +74,10 @@ export function getHiloById(id: string): Hilo | null {
   return HILOS.find(h => h.id === id) ?? null;
 }
 
-function fold(s: string): string {
+// Exportado para lib/radar.ts (detección de hilos automáticos): misma
+// normalización de acentos/mayúsculas que usa matchScore, para que un
+// hilo semilla y un hilo automático comparen nombres de la misma forma.
+export function fold(s: string): string {
   return s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -85,7 +88,7 @@ function titleMatchesKeyword(title: string, keyword: string): boolean {
   return fold(title).includes(fold(keyword));
 }
 
-type ArticleForHilo = {
+export type ArticleForHilo = {
   title: string;
   tagsScope?: readonly string[] | null;
   tagsSport?: readonly string[] | null;
@@ -141,12 +144,17 @@ export function validateArticleHilo(article: Pick<ArticleForHilo, 'hilo'>): stri
   return getHiloById(article.hilo) ? null : `hilo desconocido: "${article.hilo}"`;
 }
 
+// /radar/<id> (corrección 2026-12-16, a pedido de Memo — antes /hilo/<id>).
 // Deliberadamente NO /tema/<id>: /tema ya existe y es la página de la
 // taxonomía fija por querystring (?scope=/sport=/vertical=, ver
 // app/(public)/tema/page.tsx) — una ruta por id con el mismo nombre
-// confundiría SEO y navegación entre dos cosas distintas.
+// confundiría SEO y navegación entre dos cosas distintas. Cubre tanto un
+// hilo semilla (id de data/hilos.json) como uno automático (id con
+// prefijo `auto-`, ver lib/radar.ts) — la página /radar/[id] distingue uno
+// de otro por ese prefijo.
 export function hiloPath(id: string): string {
-  return `/hilo/${encodeURIComponent(id)}`;
+  return `/radar/${encodeURIComponent(id)}`;
 }
 
-export const TEMAS_EN_SEGUIMIENTO_PATH = '/temas-en-seguimiento';
+// Antes /temas-en-seguimiento (corrección 2026-12-16, a pedido de Memo).
+export const TEMAS_EN_SEGUIMIENTO_PATH = '/radar';

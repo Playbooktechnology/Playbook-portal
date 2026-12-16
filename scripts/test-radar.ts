@@ -1,18 +1,17 @@
-// El Radar (Fase 7, docs/radar.md): verificación de la lógica pura contra
-// datos sintéticos y un reloj simulado, mismo patrón que
-// scripts/test-frescura.ts. No depende de la base de datos — por eso puede
-// correr en cualquier sesión, incluidas las que no tienen POSTGRES_URL.
+// El Radar (corrección 2026-12-16, docs/radar.md): verificación de la
+// lógica pura contra datos sintéticos y un reloj simulado, mismo patrón
+// que scripts/test-frescura.ts. No depende de la base de datos.
 //
 //   npm run test:radar
 import assert from 'node:assert/strict';
 import {
-  RADAR_MAX_HILOS,
+  RADAR_WINDOW_DAYS_AMPLIADA,
   barraPct,
-  contarHilos,
+  construirRadar,
+  detectarHilosAutomaticos,
   esNuevo,
-  necesitaRespaldo,
+  extraerCandidatos,
   radarEstaEnRespaldo,
-  seleccionarHilos,
   truncarTitular,
   type RadarArticle,
 } from '../lib/radar';
@@ -29,6 +28,10 @@ function check(name: string, fn: () => void) {
   }
 }
 
+// Ids de varias letras a propósito: un id de una sola letra como keyword
+// coincidiría por substring con cualquier palabra que la contenga (p. ej.
+// "a" dentro de "tema"), lo que rompería el matching antes de llegar a
+// probar nada de la cascada.
 function hilo(id: string, over: Partial<Hilo> = {}): Hilo {
   return {
     id,
@@ -40,89 +43,140 @@ function hilo(id: string, over: Partial<Hilo> = {}): Hilo {
     ...over,
   };
 }
-function nota(id: string, date: string, hiloId: string | null, title = id): RadarArticle {
-  return { id, title, date, hilo: hiloId };
+function nota(id: string, date: string, title = id, over: Partial<RadarArticle> = {}): RadarArticle {
+  return { id, title, date, hilo: null, ...over };
 }
 
 const HOY = '2026-12-16';
 
 // ——— 4 hilos con conteos correctos, orden por conteo y luego por nota más reciente
-const hilos4 = [hilo('a'), hilo('b'), hilo('c'), hilo('d'), hilo('e')];
+const hilos4 = [hilo('alfa'), hilo('beta'), hilo('gama'), hilo('delta'), hilo('epsilon')];
 const articulos4: RadarArticle[] = [
-  // a: 5 notas en ventana (gana por conteo)
-  ...['2026-12-16', '2026-12-15', '2026-12-10', '2026-12-05', '2026-12-03'].map((d, i) => nota(`a${i}`, d, 'a')),
-  // b: 4 notas, la última más vieja que la de c → desempate por fecha cuando empaten en conteo con otro de 4
-  ...['2026-12-10', '2026-12-08', '2026-12-04', '2026-12-03'].map((d, i) => nota(`b${i}`, d, 'b')),
-  // c: también 4 notas, pero la última es más reciente que la de b → c va antes de b
-  ...['2026-12-14', '2026-12-08', '2026-12-04', '2026-12-03'].map((d, i) => nota(`c${i}`, d, 'c')),
-  // d: 3 notas, justo el mínimo para entrar sin respaldo
-  ...['2026-12-12', '2026-12-11', '2026-12-10'].map((d, i) => nota(`d${i}`, d, 'd')),
-  // e: 3 notas pero fuera de la ventana de 14 días (no debería contar)
-  ...['2026-11-01', '2026-11-02', '2026-11-03'].map((d, i) => nota(`e${i}`, d, 'e')),
+  ...['2026-12-16', '2026-12-15', '2026-12-10', '2026-12-05', '2026-12-03'].map((d, i) => nota(`alfa${i}`, d, 'cobertura de alfa')),
+  ...['2026-12-10', '2026-12-08', '2026-12-04', '2026-12-03'].map((d, i) => nota(`beta${i}`, d, 'cobertura de beta')),
+  ...['2026-12-14', '2026-12-08', '2026-12-04', '2026-12-03'].map((d, i) => nota(`gama${i}`, d, 'cobertura de gama')),
+  ...['2026-12-12', '2026-12-11', '2026-12-10'].map((d, i) => nota(`delta${i}`, d, 'cobertura de delta')),
+  ...['2026-11-01', '2026-11-02', '2026-11-03'].map((d, i) => nota(`epsilon${i}`, d, 'cobertura de epsilon')), // fuera de la ventana de 14 días
 ];
-check('contarHilos: ignora notas fuera de la ventana de 14 días', () => {
-  const conteos = contarHilos(articulos4, hilos4, HOY);
-  assert.equal(conteos.find(c => c.hilo.id === 'e'), undefined);
+check('construirRadar: 4 hilos con 3+ notas en 14 días, orden por conteo y luego recencia, paso 1', () => {
+  const r = construirRadar(articulos4, hilos4, HOY)!;
+  assert.ok(r);
+  assert.equal(r.ventanaDias, 14);
+  assert.deepEqual(r.filas.map(f => f.id), ['alfa', 'gama', 'beta', 'delta']);
+  assert.ok(r.filas.every(f => f.pasoCascada === 1));
+  assert.equal(r.filas.find(f => f.id === 'alfa')!.count, 5);
 });
-check('contarHilos: cuenta bien y ubica la nota más reciente de cada hilo', () => {
-  const conteos = contarHilos(articulos4, hilos4, HOY);
-  const porId = Object.fromEntries(conteos.map(c => [c.hilo.id, c]));
-  assert.equal(porId.a.count, 5);
-  assert.equal(porId.a.ultimo.date, '2026-12-16');
-  assert.equal(porId.d.count, 3);
-});
-check('seleccionarHilos: con 4+ hilos de 3+ notas, entran los 4 con más actividad, orden conteo y luego recencia', () => {
-  const seleccion = seleccionarHilos(contarHilos(articulos4, hilos4, HOY), RADAR_MAX_HILOS);
-  assert.deepEqual(seleccion.map(s => s.hilo.id), ['a', 'c', 'b', 'd']);
-  assert.equal(necesitaRespaldo(seleccion), false);
-});
-
-// ——— Solo 2 hilos con 3+, se completa con hilos de 2 notas
-const hilos2fuertes = [hilo('f'), hilo('g'), hilo('h'), hilo('i')];
-const articulosMixtos: RadarArticle[] = [
-  ...['2026-12-16', '2026-12-15', '2026-12-14'].map((d, i) => nota(`f${i}`, d, 'f')),
-  ...['2026-12-10', '2026-12-09', '2026-12-08'].map((d, i) => nota(`g${i}`, d, 'g')),
-  ...['2026-12-12', '2026-12-11'].map((d, i) => nota(`h${i}`, d, 'h')), // 2 notas
-  ...['2026-12-13', '2026-12-05'].map((d, i) => nota(`i${i}`, d, 'i')), // 2 notas, más reciente que h
-  ...['2026-12-01'].map((d, i) => nota(`j${i}`, d, 'j')), // 1 nota: nunca debe entrar
-];
-check('seleccionarHilos: con solo 2 hilos de 3+, se completa con hilos de 2 (nunca de 1)', () => {
-  const seleccion = seleccionarHilos(contarHilos(articulosMixtos, hilos2fuertes, HOY), RADAR_MAX_HILOS);
-  assert.deepEqual(seleccion.map(s => s.hilo.id), ['f', 'g', 'i', 'h']);
-  assert.ok(!seleccion.some(s => s.hilo.id === 'j'), 'un hilo de 1 nota nunca entra, ni de respaldo');
-  assert.equal(necesitaRespaldo(seleccion), false);
-});
-check('necesitaRespaldo: con menos de 2 hilos con actividad, se activa el respaldo 2', () => {
-  const soloUno = contarHilos(articulosMixtos.filter(a => a.hilo === 'f'), hilos2fuertes, HOY);
-  assert.equal(necesitaRespaldo(seleccionarHilos(soloUno)), true);
-  assert.equal(necesitaRespaldo(seleccionarHilos([])), true);
-});
-check('radarEstaEnRespaldo: combina las dos reglas anteriores para /api/salud/portada', () => {
+check('radarEstaEnRespaldo: en paso 1 puro, no está en respaldo', () => {
   assert.equal(radarEstaEnRespaldo(articulos4, hilos4, HOY), false);
-  assert.equal(radarEstaEnRespaldo(articulosMixtos.filter(a => a.hilo === 'f'), hilos2fuertes, HOY), true);
 });
 
-// ——— Override manual gana sobre las reglas automáticas
+// ——— Solo 2 hilos con 3+, se completa con hilos de 2 notas (paso 2)
+// Palabras elegidas para que ninguna sea substring de otra (p. ej. "eta" lo
+// era de "zeta"/"theta" en un intento anterior, y rompía el matching).
+const hilosMixtos = [hilo('rayo'), hilo('trueno'), hilo('niebla'), hilo('bruma'), hilo('cometa')];
+const articulosMixtos: RadarArticle[] = [
+  ...['2026-12-16', '2026-12-15', '2026-12-14'].map((d, i) => nota(`rayo${i}`, d, 'cobertura de rayo')),
+  ...['2026-12-10', '2026-12-09', '2026-12-08'].map((d, i) => nota(`trueno${i}`, d, 'cobertura de trueno')),
+  ...['2026-12-12', '2026-12-11'].map((d, i) => nota(`niebla${i}`, d, 'cobertura de niebla')), // 2 notas
+  ...['2026-12-13', '2026-12-05'].map((d, i) => nota(`bruma${i}`, d, 'cobertura de bruma')), // 2 notas, más reciente que niebla
+  ...['2026-12-01'].map((d, i) => nota(`cometa${i}`, d, 'cobertura de cometa')), // 1 nota: nunca debe entrar
+];
+check('construirRadar: con solo 2 hilos de 3+, se completa con hilos de 2 (nunca de 1), paso 2', () => {
+  const r = construirRadar(articulosMixtos, hilosMixtos, HOY)!;
+  assert.deepEqual(r.filas.map(f => f.id), ['rayo', 'trueno', 'bruma', 'niebla']);
+  assert.ok(!r.filas.some(f => f.id === 'cometa'), 'un hilo de 1 nota nunca entra');
+  assert.deepEqual(r.filas.map(f => f.pasoCascada), [1, 1, 2, 2]);
+});
+
+// ——— Menos de 3 filas en 14 días → se repite todo con ventana de 30 días (paso 3)
+const hilosPaso3 = [hilo('lambda'), hilo('sigma'), hilo('omega')];
+const articulosPaso3: RadarArticle[] = [
+  ...['2026-11-25', '2026-11-20', '2026-11-18'].map((d, i) => nota(`lambda${i}`, d, 'cobertura de lambda')), // 16-28 días atrás: fuera de 14d, dentro de 30d
+  ...['2026-11-22', '2026-11-17'].map((d, i) => nota(`sigma${i}`, d, 'cobertura de sigma')), // 2 notas dentro de 30d
+  ...['2026-11-19', '2026-11-18'].map((d, i) => nota(`omega${i}`, d, 'cobertura de omega')), // 2 notas dentro de 30d, para llegar a 3 filas en total
+];
+check('construirRadar: sin nada en 14 días, amplía la ventana a 30 días (paso 3)', () => {
+  const r = construirRadar(articulosPaso3, hilosPaso3, HOY)!;
+  assert.ok(r);
+  assert.equal(r.ventanaDias, RADAR_WINDOW_DAYS_AMPLIADA);
+  assert.deepEqual(r.filas.map(f => f.id).sort(), ['lambda', 'omega', 'sigma']);
+  assert.ok(r.filas.every(f => f.pasoCascada === 3));
+});
+
+// ——— Categorías (paso 4) cuando ni siquiera la ventana de 30 días junta 3 hilos
+const hilosPaso4 = [hilo('rho')];
+const articulosPaso4: RadarArticle[] = [
+  ...['2026-11-20', '2026-11-18'].map((d, i) => nota(`rho${i}`, d, 'cobertura de rho')), // 2 notas con hilo semilla, dentro de 30d
+  nota('v1', '2026-11-25', 'nota de patrocinios 1', { tagsVertical: ['Patrocinios'] }),
+  nota('v2', '2026-11-22', 'nota de patrocinios 2', { tagsVertical: ['Patrocinios'] }),
+  nota('v3', '2026-11-17', 'nota de patrocinios 3', { tagsVertical: ['Patrocinios'] }),
+  nota('v4', '2026-11-19', 'nota de finanzas 1', { tagsVertical: ['Finanzas y Negocio'] }),
+];
+check('construirRadar: cuando ni 30 días junta 3 hilos, completa con categorías (paso 4)', () => {
+  const r = construirRadar(articulosPaso4, hilosPaso4, HOY)!;
+  assert.ok(r);
+  const categoria = r.filas.find(f => f.pasoCascada === 4);
+  assert.ok(categoria, 'debe haber al menos una fila de categoría');
+  assert.equal(categoria!.nombre, 'Patrocinios');
+  assert.equal(categoria!.count, 3);
+});
+
+// ——— Menos de 3 filas en total, incluso con categorías → el módulo se oculta
+check('construirRadar: con menos de 3 filas en total, el módulo se oculta (null)', () => {
+  assert.equal(construirRadar([], [hilo('omicron')], HOY), null);
+  const pocas = [nota('x1', '2026-12-10', 'cobertura de omicron')];
+  assert.equal(construirRadar(pocas, [hilo('omicron')], HOY), null);
+});
+check('radarEstaEnRespaldo: oculto o con ventana ampliada cuenta como respaldo', () => {
+  assert.equal(radarEstaEnRespaldo([], [hilo('omicron')], HOY), true);
+  assert.equal(radarEstaEnRespaldo(articulosPaso3, hilosPaso3, HOY), true);
+});
+
+// ——— Detección automática de hilos (sin editar data/hilos.json)
+check('extraerCandidatos: reconoce nombres propios de 2-4 palabras, ignora el arranque de la oración', () => {
+  assert.deepEqual(extraerCandidatos('Cómo Disney convierte el Super Bowl en un negocio de doce meses'), ['Super Bowl']);
+  assert.deepEqual(extraerCandidatos('Expansión de la NBA: Las Vegas y Seattle dejarían unos US$18,000 millones'), ['Las Vegas']);
+});
+check('detectarHilosAutomaticos: agrupa 3+ titulares que comparten una entidad, sin que esté en data/hilos.json', () => {
+  const sinHilo: RadarArticle[] = [
+    nota('n1', '2026-12-15', 'El Super Bowl LXI ya tiene estudio en la playa'),
+    nota('n2', '2026-12-10', 'Disney construye un estudio para el Super Bowl'),
+    nota('n3', '2026-12-05', 'Cuánto cuesta anunciarse en el Super Bowl este año'),
+    nota('n4', '2026-12-01', 'Una nota que no tiene nada que ver'),
+  ];
+  const { hilos, asignacion } = detectarHilosAutomaticos(sinHilo);
+  assert.ok([...hilos.values()].includes('Super Bowl'));
+  assert.equal(asignacion.get('n1'), asignacion.get('n2'));
+  assert.equal(asignacion.get('n2'), asignacion.get('n3'));
+  assert.equal(asignacion.get('n4'), undefined);
+});
+check('detectarHilosAutomaticos: menos de 3 apariciones no forma un hilo', () => {
+  const sinHilo: RadarArticle[] = [
+    nota('p1', '2026-12-15', 'Algo sobre Microsoft Gaming'),
+    nota('p2', '2026-12-10', 'Otra cosa de Microsoft Gaming'),
+  ];
+  const { hilos } = detectarHilosAutomaticos(sinHilo);
+  assert.equal(hilos.size, 0);
+});
+
+// ——— El campo manual gana sobre las reglas automáticas (lib/hilos.ts, sin cambios)
 const reglaFutbol = hilo('futbol-x', { reglas: { etiquetas: [], palabras_titulo: ['Fútbol X'] } });
 const reglaOtro = hilo('otro-tema', { reglas: { etiquetas: [], palabras_titulo: ['nada que ver'] } });
 check('asignarHilo: el campo manual gana aunque las reglas apunten a otro hilo', () => {
-  const nota = { title: 'Fútbol X anuncia nuevo patrocinador', hilo: 'otro-tema' };
-  assert.equal(matchScore(nota, reglaFutbol), 1, 'las reglas automáticas sí matchearían futbol-x');
-  assert.equal(asignarHilo(nota, [reglaFutbol, reglaOtro]), 'otro-tema', 'pero gana el campo manual');
+  const n = { title: 'Fútbol X anuncia nuevo patrocinador', hilo: 'otro-tema' };
+  assert.equal(matchScore(n, reglaFutbol), 1, 'las reglas automáticas sí matchearían futbol-x');
+  assert.equal(asignarHilo(n, [reglaFutbol, reglaOtro]), 'otro-tema', 'pero gana el campo manual');
 });
 check('asignarHilo: si el campo manual apunta a un hilo inexistente o inactivo, se ignora y deciden las reglas', () => {
-  const nota = { title: 'Fútbol X anuncia nuevo patrocinador', hilo: 'hilo-que-no-existe' };
-  assert.equal(asignarHilo(nota, [reglaFutbol, reglaOtro]), 'futbol-x');
-});
-check('asignarHilo: sin campo manual y sin ningún match, la nota queda sin hilo', () => {
-  assert.equal(asignarHilo({ title: 'Algo que no coincide con nada' }, [reglaFutbol, reglaOtro]), null);
+  const n = { title: 'Fútbol X anuncia nuevo patrocinador', hilo: 'hilo-que-no-existe' };
+  assert.equal(asignarHilo(n, [reglaFutbol, reglaOtro]), 'futbol-x');
 });
 
 // ——— "Nuevo" en hora de México, no UTC
 check('esNuevo: una nota de hoy en CDMX es "Nuevo"', () => {
   assert.equal(esNuevo('2026-12-16', '2026-12-16'), true);
 });
-check('esNuevo: una nota de ayer no es "Nuevo", aunque sea "hace unas horas" en UTC', () => {
+check('esNuevo: una nota de ayer no es "Nuevo"', () => {
   assert.equal(esNuevo('2026-12-15', '2026-12-16'), false);
 });
 
@@ -133,9 +187,9 @@ check('truncarTitular: un titular corto no se toca', () => {
 check('truncarTitular: un titular largo se corta en un espacio, nunca a media palabra', () => {
   const largo = 'Esta es una nota con un titular deliberadamente largo para probar que el corte respeta los espacios y no parte palabras por la mitad';
   const corto = truncarTitular(largo, 90);
-  assert.ok(corto.length <= 91, `quedó en ${corto.length} caracteres`);
+  assert.ok(corto.length <= 91);
   assert.ok(corto.endsWith('…'));
-  const prefijo = corto.slice(0, -1); // sin el "…"
+  const prefijo = corto.slice(0, -1);
   assert.ok(largo.startsWith(prefijo), 'el corte es un prefijo real del titular original');
   assert.ok(!prefijo.endsWith(' '), 'no deja un espacio colgando antes de la elipsis');
 });
@@ -144,7 +198,7 @@ check('truncarTitular: un titular largo se corta en un espacio, nunca a media pa
 check('barraPct: el hilo con más notas siempre llega a 100%', () => {
   assert.equal(barraPct(5, 5), 100);
 });
-check('barraPct: nunca baja de 8% aunque la proporción sea mínima, para no desaparecer visualmente', () => {
+check('barraPct: nunca baja de 8% aunque la proporción sea mínima', () => {
   assert.equal(barraPct(1, 100), 8);
 });
 

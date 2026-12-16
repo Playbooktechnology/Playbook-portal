@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDeclaredCifras, getPublicArticles } from '@/lib/data/articles';
-import { getHiloById, getHilosActivos } from '@/lib/hilos';
+import { getHilosActivos } from '@/lib/hilos';
 import { radarEstaEnRespaldo } from '@/lib/radar';
 import { CIFRA_MAX_AGE_DAYS, selectDailyFigure } from '@/lib/daily-figure';
 import { ageInDays, mexicoDay } from '@/lib/freshness';
@@ -27,13 +27,6 @@ export async function GET() {
     const [articles, declared] = await Promise.all([getPublicArticles(), getDeclaredCifras()]);
     const today = mexicoDay(now);
 
-    const radarArticulos = articles.map(a => ({
-      id: a.id,
-      title: a.title,
-      date: a.date,
-      hilo: a.hilo && getHiloById(a.hilo) ? a.hilo : null,
-    }));
-
     // `ultima`: la cifra más reciente que el rail podría mostrar a
     // cualquier edad, para que la alerta diga cuál fue aunque el bloque
     // esté oculto.
@@ -46,7 +39,7 @@ export async function GET() {
         generadoEn: now.toISOString(),
         hoy: today,
         radar: {
-          enRespaldo: radarEstaEnRespaldo(radarArticulos, getHilosActivos(), today),
+          enRespaldo: radarEstaEnRespaldo(articles, getHilosActivos(), today),
         },
         cifra: {
           umbralDias: CIFRA_MAX_AGE_DAYS,

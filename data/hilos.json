@@ -5,10 +5,23 @@
     "descripcion": "",
     "reglas": {
       "etiquetas": [],
-      "palabras_titulo": ["Mundial Femenil"]
+      "palabras_titulo": ["Mundial Femenil", "camino en Brasil"]
     },
     "exclusiones": {
       "palabras_titulo": ["2031", "1971"]
+    },
+    "activo": true
+  },
+  {
+    "id": "brasil-sin-apuestas",
+    "nombre": "Brasil sin casas de apuestas",
+    "descripcion": "",
+    "reglas": {
+      "etiquetas": [],
+      "palabras_titulo": ["Brasileirão", "CBF", "Palmeiras"]
+    },
+    "exclusiones": {
+      "palabras_titulo": []
     },
     "activo": true
   },
@@ -27,7 +40,7 @@
   },
   {
     "id": "derechos-tv",
-    "nombre": "Derechos de TV: quién vende y quién compra",
+    "nombre": "Derechos de TV: quién compra qué",
     "descripcion": "",
     "reglas": {
       "etiquetas": [],
@@ -36,7 +49,10 @@
         "derechos de transmisión",
         "sublicencia",
         "vende su TV",
-        "licencia de TV"
+        "licencia de TV",
+        "Segunda División",
+        "WTA Tour",
+        "beIN"
       ]
     },
     "exclusiones": {
@@ -110,15 +126,13 @@
   },
   {
     "id": "nba-expansion",
-    "nombre": "La expansión de la NBA",
+    "nombre": "El negocio de la NBA",
     "descripcion": "",
     "reglas": {
       "etiquetas": [],
       "palabras_titulo": [
-        "NBA Europe",
-        "Expansión de la NBA",
-        "franquicia de la NBA",
-        "arenas de NBA"
+        "NBA",
+        "Miami Heat"
       ]
     },
     "exclusiones": {
@@ -161,11 +175,11 @@
   },
   {
     "id": "fox-sports-mx",
-    "nombre": "Fox Sports México se transforma",
+    "nombre": "FOX en México",
     "descripcion": "",
     "reglas": {
       "etiquetas": [],
-      "palabras_titulo": ["Fox Sports México", "Nación Deportes"]
+      "palabras_titulo": ["Fox Sports", "Nación Deportes"]
     },
     "exclusiones": {
       "palabras_titulo": []
