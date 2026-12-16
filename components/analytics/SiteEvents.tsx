@@ -65,6 +65,19 @@ export function SiteEvents() {
       const declared = target.closest('[data-analytics]');
       if (declared) {
         const name = homepageEvent(declared.getAttribute('data-analytics'));
+        // El Radar (Fase 6): its own params (hilo_id/posicion/modo), not the
+        // generic link_url/link_text/position/item_id pair below — the brief
+        // asks for this exact shape, and a hilo isn't a "product" the way
+        // every other declared event's destination is. Checked first and
+        // returns, so it never falls into the generic branch beneath it.
+        if (name === 'radar_click' || name === 'radar_click_ver_todos') {
+          trackEvent(name, {
+            hilo_id: declared.getAttribute('data-radar-hilo') || undefined,
+            posicion: Number(declared.getAttribute('data-radar-posicion')) || undefined,
+            modo: declared.getAttribute('data-radar-modo') || undefined,
+          });
+          return;
+        }
         if (name) {
           // The headline alone, not the whole card: textContent on a story
           // card concatenates badge + title + byline into
