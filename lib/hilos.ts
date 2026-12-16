@@ -140,3 +140,13 @@ export function validateArticleHilo(article: Pick<ArticleForHilo, 'hilo'>): stri
   if (!article.hilo) return null;
   return getHiloById(article.hilo) ? null : `hilo desconocido: "${article.hilo}"`;
 }
+
+// Deliberadamente NO /tema/<id>: /tema ya existe y es la página de la
+// taxonomía fija por querystring (?scope=/sport=/vertical=, ver
+// app/(public)/tema/page.tsx) — una ruta por id con el mismo nombre
+// confundiría SEO y navegación entre dos cosas distintas.
+export function hiloPath(id: string): string {
+  return `/hilo/${encodeURIComponent(id)}`;
+}
+
+export const TEMAS_EN_SEGUIMIENTO_PATH = '/temas-en-seguimiento';
