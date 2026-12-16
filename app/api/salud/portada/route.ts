@@ -1,38 +1,42 @@
 import { NextResponse } from 'next/server';
 import { getDeclaredCifras, getPublicArticles } from '@/lib/data/articles';
-import { getAcuerdosPublicos } from '@/lib/data/marcador';
+import { getHiloById, getHilosActivos } from '@/lib/hilos';
+import { radarEstaEnRespaldo } from '@/lib/radar';
 import { CIFRA_MAX_AGE_DAYS, selectDailyFigure } from '@/lib/daily-figure';
-import { MARCADOR_ARCHIVE_AFTER_DAYS } from '@/lib/deals';
-import { daysBetween, isArchive, lastUpdated } from '@/lib/marcador';
 import { ageInDays, mexicoDay } from '@/lib/freshness';
 import { articlePath } from '@/lib/article-url';
 import { SITE_URL } from '@/lib/site-url';
 
-// Freshness of the two automated homepage modules, for the daily GitHub
-// Action (.github/workflows/alerta-frescura.yml) that opens an issue when
-// either one passes its threshold. Created 2026-11-11 after El Marcador sat
-// frozen for seven weeks with nothing noticing.
+// Freshness de los módulos automáticos del home, para la alerta diaria de
+// GitHub Actions (.github/workflows/alerta-frescura.yml). Creado
+// 2026-11-11 para El Marcador (congelado siete semanas sin que nadie se
+// diera cuenta); desde El Radar (Fase 5, 2026-12-16) ya no vigila El
+// Marcador — está retirado, ver /marcador — y en su lugar vigila si El
+// Radar lleva varios días seguidos en modo respaldo.
 //
-// Public and unauthenticated on purpose: everything here is already on the
-// homepage, and it spares the Action a database secret. The decisions come
-// from the same functions the rail renders with (lib/marcador.ts,
-// lib/daily-figure.ts), so the alert checks what readers actually see.
+// Público y sin autenticación a propósito: todo esto ya está en el home, y
+// así la Action no necesita un secreto de base de datos. Las decisiones
+// salen de las mismas funciones con las que pinta el rail
+// (lib/radar.ts, lib/daily-figure.ts), así la alerta revisa lo que el
+// lector realmente ve.
 export const dynamic = 'force-dynamic';
-
 
 export async function GET() {
   const now = new Date();
   try {
-    const acuerdos = getAcuerdosPublicos();
     const [articles, declared] = await Promise.all([getPublicArticles(), getDeclaredCifras()]);
     const today = mexicoDay(now);
 
-    const latest = lastUpdated(acuerdos);
-    const newest = acuerdos.filter(a => a.fecha === latest).sort((a, b) => a.id.localeCompare(b.id))[0] ?? null;
-    const dealAge = latest ? daysBetween(latest, today) : null;
+    const radarArticulos = articles.map(a => ({
+      id: a.id,
+      title: a.title,
+      date: a.date,
+      hilo: a.hilo && getHiloById(a.hilo) ? a.hilo : null,
+    }));
 
-    // `ultima`: the newest figure the rail could show at any age, so the
-    // alert can say what the last one was even when the block is hidden.
+    // `ultima`: la cifra más reciente que el rail podría mostrar a
+    // cualquier edad, para que la alerta diga cuál fue aunque el bloque
+    // esté oculto.
     const shown = selectDailyFigure(articles, declared, now);
     const last = shown ?? selectDailyFigure(articles, declared, now, Infinity);
     const figureAge = last ? ageInDays(last.date, now) : null;
@@ -41,11 +45,8 @@ export async function GET() {
       {
         generadoEn: now.toISOString(),
         hoy: today,
-        marcador: {
-          umbralDias: MARCADOR_ARCHIVE_AFTER_DAYS,
-          desactualizado: isArchive(acuerdos, today),
-          diasDesdeUltimo: dealAge,
-          ultimo: newest && { fecha: newest.fecha, titulo: newest.titulo, url: newest.url },
+        radar: {
+          enRespaldo: radarEstaEnRespaldo(radarArticulos, getHilosActivos(), today),
         },
         cifra: {
           umbralDias: CIFRA_MAX_AGE_DAYS,

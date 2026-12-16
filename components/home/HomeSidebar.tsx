@@ -1,7 +1,7 @@
 import { NewsletterForm } from '@/components/shared/NewsletterForm';
 import { ReporteFemenilSideCard } from '@/components/reportes/ReporteFemenilPromos';
 import { DailyFigure } from './DailyFigure';
-import { DealsBoard } from './DealsBoard';
+import { RadarBoard } from './RadarBoard';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { getPublicArticles, getDeclaredCifras } from '@/lib/data/articles';
 import { cifraDateLabel, cifraHeading, selectDailyFigure } from '@/lib/daily-figure';
@@ -31,12 +31,13 @@ import { articlePath } from '@/lib/article-url';
 //   excerpt, since 2026-10-21 (lib/daily-figure.ts). Since 2026-11-11 the
 //   heading reads "La cifra" with the figure's date when its story is not
 //   from today (CDMX), and the block hides past FRESHNESS.cifraMaxAgeDays.
-// - El Marcador de Negocios (2026-09-23, replaced El tablero de la FIFA):
-//   the week's featured deal, three more, and the year's confirmed total
-//   (or, past FRESHNESS.marcadorArchiveAfterDays, the latest dated deals),
-//   read from the `deals` table (components/home/DealsBoard.tsx). Edited in
-//   /admin, same 60s tagged cache as the articles pool. Placed here per the
-//   rule above — new modules go below the newsletter block.
+// - El Radar (2026-12-16, replaced El Marcador de Negocios — docs/radar.md):
+//   up to 4 hilos (recurring stories, data/hilos.json) with 3+ notes in the
+//   last 14 days, falling back to 2-note hilos, then to "Lo más leído del
+//   mes", then to La Lana del Deporte's latest — never empty, never an
+//   error (components/home/RadarBoard.tsx). Fully automatic: no manual
+//   capture, unlike the Marcador it replaced. Placed here per the rule
+//   above — new modules go below the newsletter block.
 // - rail-home ad. Más leídas moved OUT of the rail (2026-08-06, user
 //   feedback from an iPad: the rail stretched far past the 1+5 columns
 //   and left a page-tall hole) — it's now the full-width band under the
@@ -82,7 +83,7 @@ export async function HomeSidebar() {
           </a>
         </section>
       )}
-      <DealsBoard />
+      <RadarBoard />
       <AdSlot slot="rail-home" />
     </div>
   );

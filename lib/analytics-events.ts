@@ -137,7 +137,21 @@ export type PlaybookEvent =
   | 'marcador_filter'
   | 'related_click'
   | 'outbound_substack'
-  | 'studio_lead';
+  | 'studio_lead'
+  // ---- El Radar (Fase 6, 2026-12-16). Not `hp_`-prefixed like the rest of
+  // the homepage-module family above, by explicit request of the brief
+  // (`radar_click`/`radar_click_ver_todos`, not `hp_click_radar`): it
+  // replaces `hp_click_marcador`, which no longer fires now that the module
+  // is gone from the home. `radar_click` carries its own params instead of
+  // the generic position/item_id pair — see HOMEPAGE_EVENTS' comment below
+  // and SiteEvents.tsx — because the question this answers is not just
+  // "which slot" but "which hilo, and was the module even showing hilos or
+  // a fallback that day". `posicion` is 1-4 regardless of modo; `hilo_id`
+  // holds the hilo's id in modo `hilos` and the article's id in either
+  // respaldo (there is no hilo to name — still useful to know what got
+  // clicked).
+  | 'radar_click'
+  | 'radar_click_ver_todos';
 
 /**
  * Where a newsletter signup happened — the `placement` parameter of
@@ -181,6 +195,12 @@ const HOMEPAGE_EVENTS = new Set<string>([
   'hp_click_expediente',
   'hp_click_video',
   'hp_click_infinitas',
+  // radar_click/radar_click_ver_todos are also homepage-only (declared only
+  // by RadarWidget.tsx), but SiteEvents.tsx reads their own
+  // data-radar-* attributes instead of the generic position/item_id pair
+  // every other name here uses — see the PlaybookEvent comment above.
+  'radar_click',
+  'radar_click_ver_todos',
 ]);
 
 // Site-wide events an element may declare with `data-analytics` too. Kept

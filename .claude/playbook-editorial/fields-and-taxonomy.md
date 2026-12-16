@@ -201,6 +201,40 @@ until one is added.
 drafting — hubs are created by the `hub-builder` skill, which owns the intake
 gate and registers the vocabulary in the same commit.
 
+### `hilo` — El Radar (optional, proposed, never forced)
+
+**Added 2026-12-16** (`lib/db/schema.ts`'s `hilo` column, `lib/hilos.ts`).
+A single nullable string, **not part of the taxonomy above** — it does not go
+through `validateTags`, and it is not a fourth-plus tier. Unlike
+`tagsProperty`, which routes to a permanent hub, a hilo is a **story in
+progress** that El Radar (the home module that replaced "El Marcador de
+Negocios") surfaces while it has recent notes, and that quietly stops
+surfacing once it goes quiet. The full list of approved hilos, each with its
+id, name and matching rules, lives in `data/hilos.json`
+(`docs/radar-hilos-propuesta.md` has the reasoning behind each one).
+
+**At publish time: propose, don't decide, and never block.**
+
+1. Read `data/hilos.json` (only `activo: true` entries) and check the draft's
+   title against each hilo's `reglas.palabras_titulo` /
+   `reglas.etiquetas` — `lib/hilos.ts`'s `matchScore()` is the same function
+   El Radar itself uses, so a manual eyeball here will not disagree with how
+   the site actually assigns it later.
+2. If exactly one hilo matches, **propose it** to whoever is running the
+   publish ("Esta nota parece del hilo *Mundial Femenil Brasil 2027*,
+   ¿confirmas?") and write its `id` to `hilo` only if they confirm.
+3. If none match, if more than one matches with no clear winner, or if the
+   human doesn't answer either way: leave `hilo` null and **keep
+   publishing**. A missing or ambiguous hilo is never a reason to pause the
+   gate — unlike `tagsProperty`'s boundary rule, there is no mechanical test
+   to fall back on here, and a wrong guess is worse than no guess (El Radar
+   treats null exactly like "no hilo today", not an error).
+4. Never invent a new hilo while drafting. A genuinely new recurring story is
+   a decision for Memo, the same way a new hub is `hub-builder`'s call, not
+   this skill's — flag it in the publish summary instead of writing an id
+   that doesn't exist in `data/hilos.json` (an unknown id is a silent no-op:
+   `lib/hilos.ts`'s `validateArticleHilo` logs a warning, the note just
+   doesn't get a hilo).
 
 ---
 

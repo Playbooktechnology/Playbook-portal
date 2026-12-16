@@ -7,6 +7,16 @@
    ============================================================ */
 .mk-page{padding-top:40px;padding-bottom:72px;}
 
+/* Aviso de archivo (Fase 5 de El Radar, 2026-12-16). */
+.mk-archive-notice{
+  font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-fixed);
+  background:#E5EBF4;border-radius:4px;padding:10px 14px;margin:0 0 24px;
+}
+[data-theme="dark"] .mk-archive-notice{background:var(--rule);}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .mk-archive-notice{background:var(--rule);}
+}
+
 .mk-hero{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:28px;}
 .mk-kicker,.mk-updated{
   font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;

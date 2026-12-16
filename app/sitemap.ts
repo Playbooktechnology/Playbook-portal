@@ -11,6 +11,7 @@ import { articleUrl } from '@/lib/article-url';
 import { authorDisplayName, hasAuthorMarkup, isIndexableAuthorName } from '@/lib/author-name';
 import { authorPath } from '@/lib/authors';
 import { getPlaymakerProfiles, playmakerPath } from '@/lib/playmaker/profiles';
+import { getHilosActivos, hiloPath, TEMAS_EN_SEGUIMIENTO_PATH } from '@/lib/hilos';
 
 // Originally set to `revalidate = 3600` (ISR) to match legacy/api/sitemap.js's
 // Cache-Control: public, max-age=3600 without a DB round-trip on every
@@ -56,6 +57,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   entries.push({ url: `${SITE_URL}/`, lastModified: latestArticleDate, ...TIERS.home });
   entries.push({ url: `${SITE_URL}/archivo`, lastModified: latestArticleDate, ...TIERS.archive });
   entries.push({ url: `${SITE_URL}/marcador`, lastModified: mostRecentDate(acuerdos.map(a => a.fecha)), ...TIERS.archive });
+
+  // El Radar (Fase 4): el índice y una página por hilo activo. Un hilo
+  // desactivado se deja fuera del sitemap a propósito — sigue resolviendo
+  // si algo enlaza ahí, pero nada nuevo debe llevar tráfico de búsqueda a
+  // una historia que ya no se sigue (mismo criterio que un hub no listado).
+  entries.push({ url: `${SITE_URL}${TEMAS_EN_SEGUIMIENTO_PATH}`, lastModified: latestArticleDate, ...TIERS.archive });
+  getHilosActivos().forEach(hilo => {
+    const notas = articles.filter(a => a.hilo === hilo.id).map(a => a.date);
+    entries.push({ url: `${SITE_URL}${hiloPath(hilo.id)}`, lastModified: mostRecentDate(notas) ?? latestArticleDate, ...TIERS.topic });
+  });
 
   // Product hubs (2026-08-05): each product's own front page. Same tier as
   // the archive — they aggregate articles — with lastModified from that

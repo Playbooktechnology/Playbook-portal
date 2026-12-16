@@ -76,6 +76,7 @@ const LIST_COLUMNS = {
   imageCredit: articles.imageCredit,
   status: articles.status,
   listed: articles.listed,
+  hilo: articles.hilo,
   heroPinnedUntil: articles.heroPinnedUntil,
   createdAt: articles.createdAt,
   updatedAt: articles.updatedAt,

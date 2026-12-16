@@ -277,6 +277,78 @@
   .side-mk-cta--compact{display:block;}
 }
 
+/* ——— El Radar (2026-12-16, replaces El Marcador de Negocios above). Up to
+   4 rows, first one in a black card (same treatment as .side-mk-deal) with
+   its number and bar in green; the rest are plain rows with a thin
+   intensity bar. No dates anywhere — only counts, headlines and "Nuevo".
+   Mobile drops the fourth row (see the 640px query). ——— */
+.side-radar{display:flex;flex-direction:column;gap:0;}
+.side-radar-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;border-top:2px solid var(--ink);}
+.side-radar-head .side-title{border-top:none;white-space:nowrap;}
+.side-radar-win{
+  font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-txt);white-space:nowrap;
+}
+.side-radar-sub{
+  margin:6px 0 10px;font-family:var(--sans);font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--gray-txt);
+}
+.side-radar-items{list-style:none;margin:0;padding:0;}
+.side-radar-item{border-top:1px solid var(--rule);}
+.side-radar-item:last-child{border-bottom:1px solid var(--rule);}
+.side-radar-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;color:inherit;}
+.side-radar-num{
+  flex:none;font-family:var(--serif-display);font-size:26px;line-height:1;color:var(--ink);
+  font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-start;min-width:30px;
+}
+.side-radar-num-label{
+  font-family:var(--sans);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--gray-txt);margin-top:2px;
+}
+.side-radar-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.side-radar-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.side-radar-name{font-family:var(--sans);font-weight:700;font-size:13.5px;line-height:1.3;color:var(--ink);}
+.side-radar-new{
+  flex:none;background:var(--green);color:var(--ink-fixed);
+  font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 6px;border-radius:2px;
+}
+.side-radar-headline{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-family:var(--sans);font-size:12.5px;line-height:1.4;color:var(--gray-txt);
+}
+.side-radar-last{color:var(--ink);font-weight:600;}
+.side-radar-row:hover .side-radar-name,.side-radar-row:focus-visible .side-radar-name{color:var(--green);}
+.side-radar-bar{display:block;height:3px;margin-top:4px;background:var(--rule);border-radius:999px;overflow:hidden;}
+.side-radar-bar-fill{display:block;height:100%;background:var(--ink);border-radius:999px;}
+/* First row: black card, same shape as the old featured-deal card. */
+.side-radar-item--top{border-top:none;}
+.side-radar-item--top .side-radar-row{
+  background:var(--ink-fixed);color:#fff;padding:16px 18px;margin:0;border:1px solid var(--ink-fixed);border-radius:2px;
+}
+[data-theme="dark"] .side-radar-item--top .side-radar-row{border-color:var(--rule);}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .side-radar-item--top .side-radar-row{border-color:var(--rule);}
+}
+.side-radar-item--top .side-radar-num{color:var(--green);}
+.side-radar-item--top .side-radar-num-label{color:rgba(255,255,255,.62);}
+.side-radar-item--top .side-radar-name{color:#fff;}
+.side-radar-item--top .side-radar-row:hover .side-radar-name,
+.side-radar-item--top .side-radar-row:focus-visible .side-radar-name{color:var(--green);}
+.side-radar-item--top .side-radar-headline{color:#c9d1db;}
+.side-radar-item--top .side-radar-last{color:#fff;}
+.side-radar-item--top .side-radar-bar{background:#4a515b;}
+.side-radar-item--top .side-radar-bar-fill{background:var(--green);}
+.side-radar-cta{
+  display:block;text-align:center;background:var(--ink);color:var(--paper);margin:14px 0 0;
+  font-family:var(--sans);font-weight:600;font-size:13px;padding:11px 16px;border-radius:999px;
+  transition:background var(--duration-fast) ease,color var(--duration-fast) ease;
+}
+.side-radar-cta:hover,.side-radar-cta:focus-visible{background:var(--green);color:var(--ink-fixed);}
+@media(max-width:640px){
+  .side-radar-items li:nth-child(4){display:none;}
+}
+
 
 /* ——— "Temas" (2026-10-01): the subject row under the source chips. The
    chips above slice the same package by PRODUCT; this row leaves it for a
