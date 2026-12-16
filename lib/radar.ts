@@ -108,3 +108,16 @@ export function truncarTitular(title: string, maxChars = 90): string {
   const corte = title.slice(0, maxChars).lastIndexOf(' ');
   return `${title.slice(0, corte > 40 ? corte : maxChars)}…`;
 }
+
+/**
+ * Si El Radar se está mostrando hoy con sus propios hilos o ya cayó a
+ * algún respaldo. Usado por /api/salud/portada (Fase 5): no distingue
+ * entre los dos respaldos — eso depende de si hay analítica disponible, y
+ * a la alerta diaria solo le importa si el módulo dejó de alimentarse
+ * solo de hilos.
+ */
+export function radarEstaEnRespaldo(articulos: RadarArticle[], hilosActivos: Hilo[], today: string): boolean {
+  const conteos = contarHilos(articulos, hilosActivos, today);
+  const seleccion = seleccionarHilos(conteos, RADAR_MAX_HILOS);
+  return necesitaRespaldo(seleccion);
+}
