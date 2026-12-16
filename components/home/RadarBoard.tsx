@@ -11,6 +11,15 @@ import { RadarWidget, type RadarItem } from './RadarWidget';
 // Server component: arma los hasta 4 items y decide el modo, el widget de
 // abajo solo pinta. Misma posición en HomeSidebar.tsx que ocupaba
 // <DealsBoard /> antes.
+
+// Flag temporal (2026-12-16, pedido de Memo): oculta el respaldo 2a ("Lo
+// más leído del mes") mientras pide correcciones sobre él. No toca ningún
+// otro módulo ni el respaldo de hilos. Mientras está en `false`, si el
+// módulo necesita respaldo cae directo al respaldo 2b (La Lana del
+// Deporte). Para restaurarlo, poner esto en `true` — es el único cambio
+// que hace falta.
+const RESPALDO_LEIDAS_ACTIVO = false;
+
 export async function RadarBoard() {
   const today = todayInMexico();
   const articulos = await getPublicArticles();
@@ -60,7 +69,7 @@ export async function RadarBoard() {
   // ya hace esa degradación). Por directiva editorial (MostReadSection.tsx)
   // nunca se publican las lecturas reales: la barra es relativa y el
   // "número grande" es el lugar (01-04), no la cifra.
-  const masLeidas = await getMostReadArticles({ days: 30, limit: RADAR_MAX_HILOS });
+  const masLeidas = RESPALDO_LEIDAS_ACTIVO ? await getMostReadArticles({ days: 30, limit: RADAR_MAX_HILOS }) : null;
   if (masLeidas && masLeidas.length >= 2) {
     const maxCount = Math.max(...masLeidas.map(m => m.count));
     const items: RadarItem[] = masLeidas.map((m, i) => ({
