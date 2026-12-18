@@ -1,12 +1,22 @@
-name: Alerta de frescura (Marcador y Cifra del día)
+name: Alerta de frescura (Cifra del día y El Radar)
 
-# Daily check of the two automated homepage modules (2026-11-11). Reads the
-# public /api/salud/portada endpoint and keeps ONE issue in sync:
-#   - something stale and no open issue  → opens it (GitHub notifies the repo)
-#   - something stale and issue open     → updates its body; comments only when
-#     the situation changed, so the same alert doesn't notify every morning
-#   - everything fresh and issue open    → comments and closes it
-# Thresholds live in lib/freshness.ts; this workflow only reports them.
+# Daily check of the automated homepage modules. Reads the public
+# /api/salud/portada endpoint and keeps issues in sync:
+#   - La cifra del día: same single-issue pattern as before (created
+#     2026-11-11) — opens/updates/closes one issue when the figure goes
+#     stale.
+#   - El Radar: no longer an "always fresh or stale" check like the old
+#     Marcador — El Radar is designed to fall back on purpose (ver
+#     docs/radar.md), so a single day in modo respaldo is not news. What
+#     matters is a *streak*: 3 días seguidos en respaldo opens an
+#     informative issue. The streak itself is tracked in a separate,
+#     always-existing bookkeeping issue (see RADAR_STATE_TITLE below)
+#     because the day-1/day-2 counter has to live somewhere even before
+#     the aviso issue is worth creating.
+# El Marcador de Negocios quedó retirado en Fase 5 (2026-12-16): ya no se
+# vigila aquí — ver /marcador para el aviso de archivo.
+# Thresholds live in lib/freshness.ts / lib/radar.ts; this workflow only
+# reports them.
 #
 # Mexico City has no DST since 2022, so 14:00 UTC is 8:00 CDMX all year.
 # Scheduled workflows run from the default branch only: this starts after merge.
@@ -23,14 +33,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Revisar frescura y sincronizar el issue
+      - name: Revisar frescura y sincronizar los avisos
         uses: actions/github-script@v7
         env:
           HEALTH_URL: https://www.playbook.la/api/salud/portada
         with:
           script: |
-            const TITLE = '[Alerta] Marcador / Cifra del día desactualizado';
-            const MARKER = '<!-- alerta-frescura -->';
+            const CIFRA_TITLE = '[Alerta] La cifra del día desactualizada';
+            const CIFRA_MARKER = '<!-- alerta-frescura -->';
+            const RADAR_AVISO_TITLE = '[Aviso] El Radar en modo respaldo';
+            const RADAR_STATE_TITLE = '[Estado] Racha de El Radar (no tocar, uso interno)';
+            const RADAR_STREAK_THRESHOLD = 3;
 
             let data = null;
             let fetchError = null;
@@ -42,70 +55,120 @@ jobs:
               fetchError = String(err);
             }
 
-            const problems = [];
+            const { owner, repo } = context.repo;
+            const today = data?.hoy ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
+
+            // ---- La cifra del día: mismo patrón de un solo issue que antes ----
+            const cifraProblems = [];
             if (fetchError) {
-              problems.push(`**Revisión fallida.** No se pudo leer ${process.env.HEALTH_URL} (${fetchError}).`);
+              cifraProblems.push(`**Revisión fallida.** No se pudo leer ${process.env.HEALTH_URL} (${fetchError}).`);
             } else {
-              const m = data.marcador;
-              if (m.desactualizado) {
-                problems.push(
-                  m.ultimo
-                    ? `**El Marcador de Negocios** — sin acuerdos nuevos desde el ${m.ultimo.fecha} (${m.diasDesdeUltimo} días; umbral: ${m.umbralDias}). Último registro: ${m.ultimo.titulo}${m.ultimo.url ? ` (${m.ultimo.url})` : ''}. El widget está en modo archivo.`
-                    : '**El Marcador de Negocios** — la tabla de acuerdos está vacía.',
-                );
-              }
               const c = data.cifra;
               if (c.desactualizado) {
-                problems.push(
+                cifraProblems.push(
                   c.ultima
                     ? `**La cifra del día** — la última cifra disponible es del ${c.ultima.fecha} (${c.diasDesdeUltima} días; umbral: ${c.umbralDias}): ${c.ultima.cifra}, de "${c.ultima.nota}" (${c.ultima.url}). El bloque está oculto en la portada.`
                     : '**La cifra del día** — ninguna nota publicada tiene una cifra que mostrar. El bloque está oculto en la portada.',
                 );
               }
             }
+            const cifraState = fetchError ? 'fetch-error' : (data.cifra.desactualizado ? `c:${data.cifra.ultima?.fecha}` : '');
 
-            // Fingerprint of WHAT is wrong (not how many days): a new comment
-            // only when this changes.
-            const state = fetchError
-              ? 'fetch-error'
-              : [data.marcador.desactualizado && `m:${data.marcador.ultimo?.fecha}`, data.cifra.desactualizado && `c:${data.cifra.ultima?.fecha}`]
-                  .filter(Boolean)
-                  .join('|');
+            const openIssues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 });
+            const cifraExisting = openIssues.find(i => !i.pull_request && i.title === CIFRA_TITLE);
 
-            const { owner, repo } = context.repo;
-            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 });
-            const existing = open.find(i => !i.pull_request && i.title === TITLE);
-            const today = data?.hoy ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
-
-            if (!problems.length) {
-              if (existing) {
-                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Todo al día (${today}): el Marcador y La cifra del día están dentro de sus umbrales. Cierro el aviso.` });
-                await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed', state_reason: 'completed' });
-                core.info(`Closed #${existing.number}.`);
+            if (!cifraProblems.length) {
+              if (cifraExisting) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: cifraExisting.number, body: `Todo al día (${today}): la cifra del día está dentro de su umbral. Cierro el aviso.` });
+                await github.rest.issues.update({ owner, repo, issue_number: cifraExisting.number, state: 'closed', state_reason: 'completed' });
+                core.info(`Closed #${cifraExisting.number} (cifra).`);
               } else {
-                core.info('Todo al día; nada que reportar.');
+                core.info('Cifra del día al corriente; nada que reportar.');
               }
+            } else {
+              const body = [
+                CIFRA_MARKER,
+                `<!-- state:${cifraState} -->`,
+                `Revisión del ${today} (8:00, hora de México).`,
+                '',
+                ...cifraProblems.map(p => `- ${p}`),
+                '',
+                'Cómo atenderlo: `docs/marcador.md`. Este aviso se actualiza solo cada mañana y se cierra cuando vuelve a estar al día.',
+              ].join('\n');
+
+              if (!cifraExisting) {
+                const { data: issue } = await github.rest.issues.create({ owner, repo, title: CIFRA_TITLE, body });
+                core.info(`Opened #${issue.number} (cifra).`);
+              } else {
+                const previous = (cifraExisting.body || '').match(/<!-- state:(.*?) -->/)?.[1] ?? '';
+                await github.rest.issues.update({ owner, repo, issue_number: cifraExisting.number, body });
+                if (previous !== cifraState) {
+                  await github.rest.issues.createComment({ owner, repo, issue_number: cifraExisting.number, body: `Cambió el estado (${today}):\n\n${cifraProblems.map(p => `- ${p}`).join('\n')}` });
+                }
+                core.info(`Updated #${cifraExisting.number} (cifra)${previous !== cifraState ? ' (state changed, commented)' : ''}.`);
+              }
+            }
+
+            // ---- El Radar: racha de días en modo respaldo ----
+            // Un día en respaldo no es noticia (es un comportamiento diseñado,
+            // ver docs/radar.md); lo que importa es si se mantiene 3 días
+            // seguidos. Ese contador vive en un issue de bookkeeping aparte
+            // (RADAR_STATE_TITLE) que existe siempre, para poder contar el
+            // día 1 y el día 2 sin abrir todavía el aviso visible.
+            if (fetchError) {
+              core.info('Sin datos de El Radar hoy (falló la lectura); no se actualiza la racha.');
               return;
             }
 
-            const body = [
-              MARKER,
-              `<!-- state:${state} -->`,
-              `Revisión del ${today} (8:00, hora de México).`,
-              '',
-              ...problems.map(p => `- ${p}`),
-              '',
-              'Cómo atenderlo: `docs/marcador.md`. Este aviso se actualiza solo cada mañana y se cierra cuando todo vuelve a estar al día.',
+            const allIssues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'all', per_page: 100 });
+            let stateIssue = allIssues.find(i => !i.pull_request && i.title === RADAR_STATE_TITLE);
+            const prevMatch = stateIssue ? (stateIssue.body || '').match(/<!-- racha:(\d+) dia:(\S*) -->/) : null;
+            const prevRacha = prevMatch ? Number(prevMatch[1]) : 0;
+            const prevDia = prevMatch ? prevMatch[2] : '';
+
+            if (prevDia === today) {
+              core.info('La racha de El Radar ya se contó hoy (workflow_dispatch repetido); no se vuelve a contar.');
+              return;
+            }
+
+            const enRespaldo = !!data.radar?.enRespaldo;
+            const racha = enRespaldo ? prevRacha + 1 : 0;
+            const stateBody = [
+              '<!-- no cerrar ni editar a mano: lo usa alerta-frescura.yml para contar días seguidos en modo respaldo -->',
+              `<!-- racha:${racha} dia:${today} -->`,
+              `Racha actual: ${racha} día(s) seguido(s) en modo respaldo (última revisión: ${today}).`,
             ].join('\n');
 
-            if (!existing) {
-              const { data: issue } = await github.rest.issues.create({ owner, repo, title: TITLE, body });
-              core.info(`Opened #${issue.number}.`);
-              return;
+            if (!stateIssue) {
+              const { data: issue } = await github.rest.issues.create({ owner, repo, title: RADAR_STATE_TITLE, body: stateBody });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'not_planned' });
+              stateIssue = issue;
+              core.info(`Created bookkeeping issue #${issue.number} for the Radar streak.`);
+            } else {
+              await github.rest.issues.update({ owner, repo, issue_number: stateIssue.number, body: stateBody });
             }
-            const previous = (existing.body || '').match(/<!-- state:(.*?) -->/)?.[1] ?? '';
-            await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
-            if (previous !== state) {
-              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Cambió el estado (${today}):\n\n${problems.map(p => `- ${p}`).join('\n')}` });
+
+            const avisoExisting = openIssues.find(i => !i.pull_request && i.title === RADAR_AVISO_TITLE);
+
+            if (racha >= RADAR_STREAK_THRESHOLD) {
+              const avisoBody = [
+                `El Radar lleva ${racha} días seguidos mostrando un respaldo (no sus propios hilos) al día ${today}.`,
+                '',
+                'Esto no es necesariamente un error: El Radar cae en respaldo cuando ningún hilo activo acumula suficientes notas en 14 días (ver `docs/radar.md`). Pero una racha larga suele significar que vale la pena revisar si hace falta un hilo nuevo o si las reglas de `data/hilos.json` dejaron de capturar lo que se está publicando.',
+                '',
+                'Este aviso se actualiza solo y se cierra cuando El Radar vuelve a mostrar sus propios hilos.',
+              ].join('\n');
+              if (!avisoExisting) {
+                const { data: issue } = await github.rest.issues.create({ owner, repo, title: RADAR_AVISO_TITLE, body: avisoBody });
+                core.info(`Opened #${issue.number} (radar respaldo, racha=${racha}).`);
+              } else {
+                await github.rest.issues.update({ owner, repo, issue_number: avisoExisting.number, body: avisoBody });
+                core.info(`Updated #${avisoExisting.number} (radar respaldo, racha=${racha}).`);
+              }
+            } else if (avisoExisting) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: avisoExisting.number, body: `El Radar volvió a mostrar sus propios hilos (${today}). Cierro el aviso.` });
+              await github.rest.issues.update({ owner, repo, issue_number: avisoExisting.number, state: 'closed', state_reason: 'completed' });
+              core.info(`Closed #${avisoExisting.number} (radar back to normal).`);
+            } else {
+              core.info(`El Radar en hilos normales o racha de respaldo (${racha}) por debajo del umbral (${RADAR_STREAK_THRESHOLD}); nada que reportar.`);
             }
-            core.info(`Updated #${existing.number}${previous !== state ? ' (state changed, commented)' : ''}.`);

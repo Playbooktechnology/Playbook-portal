@@ -4,22 +4,13 @@ import { getAcuerdosPublicos } from '@/lib/data/marcador';
 import { todayInMexico } from '@/lib/deals';
 import {
   ALCANCE_LABEL,
-  DEPORTE_LABEL,
-  ESTATUS_LABEL,
   TIPO_LABEL,
-  activeWeek,
   countByTipo,
   dateLabel,
-  heroFigure,
-  isArchive,
   lastUpdated,
   montoCell,
-  paisLabel,
-  featuredTag,
-  pickFeatured,
   siteHref,
   topAcuerdos,
-  weekScore,
   yearKpis,
 } from '@/lib/marcador';
 import { SITE_URL } from '@/lib/site-url';
@@ -51,11 +42,6 @@ export default function MarcadorPage() {
   const today = todayInMexico();
   const year = today.slice(0, 4);
   const latest = lastUpdated(acuerdos);
-  const archive = isArchive(acuerdos, today);
-  const week = archive ? null : activeWeek(acuerdos, today);
-  const score = week && weekScore(week);
-  const featured = week && pickFeatured(week, acuerdos);
-  const hero = featured && heroFigure(featured);
   const kpis = yearKpis(acuerdos, year);
   const top = topAcuerdos(acuerdos, year);
   const byTipo = countByTipo(acuerdos, year);
@@ -63,6 +49,12 @@ export default function MarcadorPage() {
 
   return (
     <main className="container mk-page" id="marcador-main">
+      {/* Aviso de archivo (Fase 5, docs/radar.md, 2026-12-16): El Radar
+          sustituyó este módulo en el home. La página se queda en línea
+          como registro histórico, pero ya no se alimenta. */}
+      <p className="mk-archive-notice">
+        Registro de acuerdos de enero a noviembre de 2026. Esta sección ya no se actualiza.
+      </p>
       <header className="mk-hero">
         <p className="mk-kicker">Playbook · Datos</p>
         <h1>El Marcador de Negocios</h1>
@@ -70,77 +62,13 @@ export default function MarcadorPage() {
           Los acuerdos comerciales que mueven el negocio del deporte, registrados semana a semana:
           patrocinios, derechos de transmisión, propiedad, retail e infraestructura.
         </p>
-        <p className="mk-updated">
-          {week
-            ? `Semana ${week.week} · ${dateLabel(week.start)} al ${dateLabel(week.end)}`
-            : latest && `Último acuerdo registrado: ${dateLabel(latest)}`}
-        </p>
+        <p className="mk-updated">{latest && `Último acuerdo registrado: ${dateLabel(latest)}`}</p>
       </header>
 
       {acuerdos.length === 0 ? (
         <p className="mk-empty mk-empty--page">Todavía no hay acuerdos registrados.</p>
       ) : (
         <>
-          {week && score && (
-            <section className="mk-week" aria-labelledby="mk-week-title">
-              <h2 className="visually-hidden" id="mk-week-title">
-                La semana {week.week}
-              </h2>
-              {/* dt before dd (valid dl grouping); column-reverse puts the number on top. */}
-              <dl className="side-mk-score mk-week-score">
-                <div>
-                  <dt>{score.acuerdos === 1 ? 'acuerdo esta semana' : 'acuerdos esta semana'}</dt>
-                  <dd>{score.acuerdos}</dd>
-                </div>
-                <div>
-                  <dt>en México</dt>
-                  <dd>{score.mexico}</dd>
-                </div>
-                <div>
-                  <dt>{score.reportados === 1 ? 'reportado' : 'reportados'}</dt>
-                  <dd>{score.reportados}</dd>
-                </div>
-              </dl>
-
-              {featured && (
-                <article className="mk-featured" aria-labelledby="mk-featured-title">
-                  <div className="mk-featured-main">
-                    <p className="side-mk-tags">
-                      <span className="side-mk-tag side-mk-tag--lead">{featuredTag(featured, week)}</span>
-                      <span className="side-mk-tag">{ALCANCE_LABEL[featured.alcance]}</span>
-                      <span className="side-mk-tag">{TIPO_LABEL[featured.tipo]}</span>
-                    </p>
-                    <h2 id="mk-featured-title" className="mk-featured-name">
-                      {featured.titulo}
-                    </h2>
-                    {hero && (
-                      <p className="side-mk-hero mk-featured-hero">
-                        <span className="side-mk-hero-value">{hero.valor}</span>
-                        <span className="side-mk-hero-label">{hero.etiqueta}</span>
-                      </p>
-                    )}
-                    <p className="mk-featured-summary">{featured.resumen}</p>
-                    <p className="mk-featured-meta">
-                      {[paisLabel(featured), DEPORTE_LABEL[featured.deporte] ?? featured.deporte, featured.duracion, ESTATUS_LABEL[featured.estatus]]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                    <DealLink href={siteHref(featured.url)} className="side-mk-read">
-                      Leer el análisis →
-                    </DealLink>
-                  </div>
-                  {/* Only an approved reading; lectura_borrador never renders. */}
-                  {featured.lectura && (
-                    <aside className="mk-featured-read">
-                      <p className="mk-featured-read-label">Lectura Playbook</p>
-                      <p>{featured.lectura}</p>
-                    </aside>
-                  )}
-                </article>
-              )}
-            </section>
-          )}
-
           <section className="mk-stats" aria-label={`Las cifras de ${year}`}>
             <div className="mk-stat">
               <span className="mk-stat-value mk-stat-value--chip">{millones(kpis.sumaUsdM)}</span>
