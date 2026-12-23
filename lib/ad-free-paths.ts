@@ -15,6 +15,12 @@
 // - /reportes/futbol-femenil (2026-12-09, a pedido del editor): los anuncios
 //   automáticos metían un bloque «Ver más» encima del encabezado y enlaces
 //   en el texto, empujando el formulario del reporte.
-export const AD_FREE_PATHS: ReadonlySet<string> = new Set(['/reportes/futbol-femenil']);
+// - especial «Fin de año entre Players» (2026-12-23): los anuncios automáticos
+//   caían dentro de las recomendaciones y entre el nombre y el cargo de los
+//   participantes, como si fueran parte de su respuesta.
+export const AD_FREE_PATHS: ReadonlySet<string> = new Set([
+  '/reportes/futbol-femenil',
+  '/articulo/fin-de-ano-entre-players-rituales-y-recomendaciones-2026',
+]);
 
 export const AD_FREE_HEADER = 'x-pb-ad-free';
