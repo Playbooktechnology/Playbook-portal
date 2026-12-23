@@ -181,6 +181,41 @@ export function markdownToTipTap(markdown: string): Record<string, unknown> {
   return { type: 'doc', content: content.length ? content : [{ type: 'paragraph' }] };
 }
 
+// This script runs outside Next (a sandboxed tsx process), so it has no
+// access to revalidateTag -- unlike the admin CMS (lib/actions/admin.ts)
+// and the Make.com webhook (app/api/update-articles/route.ts), which call
+// it directly in-process. Added 2026-12-23 alongside raising
+// ARTICLES_CACHE_TAG's revalidate window to 1 hour (lib/data/articles.ts,
+// to fit Neon's Free plan): without this, an article published by this
+// script -- the shared write-side for publish-newsletter,
+// publish-sourced-article, and the daily Infinitas-sync task -- would sit
+// out of the homepage/archive/sitemap for up to that hour instead of
+// appearing immediately. Fails open: a site that's unreachable or
+// missing PLAYBOOK_SECRET just means the cache expires on its own schedule
+// instead, never a reason to fail a publish that already succeeded.
+async function notifyArticlesChanged(): Promise<void> {
+  const secret = process.env.PLAYBOOK_SECRET;
+  if (!secret) {
+    console.warn(
+      '[publish] PLAYBOOK_SECRET no configurada: no se pudo avisar al sitio para refrescar de ' +
+        'inmediato -- la nota aparecerá sola cuando expire la ventana de caché de 1 hora.',
+    );
+    return;
+  }
+  const siteUrl = process.env.SITE_URL || 'https://playbook.la';
+  try {
+    const res = await fetch(`${siteUrl}/api/revalidate-articles`, {
+      method: 'POST',
+      headers: { 'x-playbook-secret': secret },
+    });
+    if (!res.ok) {
+      console.warn(`[publish] no se pudo invalidar el caché de artículos (HTTP ${res.status}).`);
+    }
+  } catch (err) {
+    console.warn('[publish] no se pudo invalidar el caché de artículos:', err);
+  }
+}
+
 async function insertOne(input: ArticleInput, dryRun = false) {
   // Controlled-vocabulary gate (TODO #1, 2026-08-14): tags must come out of
   // lib/taxonomy.ts. Case/accent/whitespace variants are canonicalized;
@@ -324,6 +359,7 @@ async function insertOne(input: ArticleInput, dryRun = false) {
       // Marcador review queue: a pending draft in /admin, never a deal.
       const draft = await proposeDealDraftForArticle(db, inserted);
       if (draft === 'created') console.log(`[publish] Marcador: borrador pendiente de aprobar para ${inserted.id}`);
+      await notifyArticlesChanged();
       return { status: 'ok' as const, id: inserted.id, title: inserted.title };
     } catch (err: unknown) {
       if ((err as { code?: string })?.code === '23505' && attempt === 0) {

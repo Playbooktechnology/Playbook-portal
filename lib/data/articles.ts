@@ -83,11 +83,17 @@ const LIST_COLUMNS = {
   updatedBy: articles.updatedBy,
 } as const;
 
-// Also caches the query result itself for 60s across requests (tagged so an
-// editor's publish/save/archive invalidates it immediately via
-// revalidateTag) — every (public) route is force-dynamic (see that layout's
-// comment for why), so without this every page view, sitemap crawl, and RSS
-// fetch re-ran this query from scratch, with nothing shared between them.
+// Also caches the query result itself for 1 hour across requests (raised
+// from 60s 2026-12-23 to fit Neon's Free plan: 100 CU-hours/month only
+// covers scale-to-zero if the compute actually gets to suspend between
+// requests, and a 60s TTL re-queried far more often than that, keeping it
+// awake continuously under any real traffic). Tagged so an editor's
+// publish/save/archive invalidates it immediately via revalidateTag, and
+// scripts/publish-newsletter.ts's write path busts the same tag on an
+// automated publish, so new content never actually waits out the hour —
+// every (public) route is force-dynamic (see that layout's comment for
+// why), so without this every page view, sitemap crawl, and RSS fetch
+// re-ran this query from scratch, with nothing shared between them.
 const queryPublishedArticles = unstable_cache(
   async () => {
     // listed=false (Article's counterpart to Hub.listed, schema.ts) is the
@@ -124,7 +130,7 @@ const queryPublishedArticles = unstable_cache(
     }));
   },
   ['articles-published-list'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: 3600, tags: [ARTICLES_CACHE_TAG] },
 );
 
 // Mirrors the legacy architecture on purpose: legacy/js/articles.js fetched
@@ -166,13 +172,19 @@ export const getPublicArticles = cache(async (): Promise<Article[]> => {
   return all.filter(a => !isInUnlistedHub(a));
 });
 
-// Shared across requests for 5 minutes (2026-10-22), same tag as the list
-// so an editor's save/publish invalidates it at once. Before this, every
-// article view — crawlers included — pulled the full body from Neon, which
-// kept the compute awake around the clock and exhausted the free plan's
-// monthly quota. A published piece almost never changes; edits made outside
-// the CMS (scripts/update-article.ts) show up within the window.
-const ARTICLE_REVALIDATE_SECONDS = 300;
+// Shared across requests for 1 hour (raised from 5 minutes 2026-12-23, to
+// fit Neon's Free plan 100 CU-hour/month budget — see that same reasoning
+// on queryPublishedArticles below), same tag as the list so an editor's
+// save/publish invalidates it at once. Before this, every article view —
+// crawlers included — pulled the full body from Neon, which kept the
+// compute awake around the clock and exhausted the free plan's monthly
+// quota. A published piece almost never changes; edits made outside the
+// CMS (scripts/update-article.ts) show up within the window, and
+// scripts/publish-newsletter.ts (the shared write-side for the newsletter
+// and sourced-article skills) busts this tag explicitly on publish, so a
+// brand-new article still appears immediately rather than waiting out
+// the window.
+const ARTICLE_REVALIDATE_SECONDS = 3600;
 
 function queryArticleById(id: string): Promise<Article | null> {
   return unstable_cache(
@@ -268,7 +280,7 @@ const queryDeclaredCifras = unstable_cache(
     return out;
   },
   ['articles-declared-cifras'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: 3600, tags: [ARTICLES_CACHE_TAG] },
 );
 
 // Ecuación (2026-10-27): the third source of a story's figure, for stories
@@ -320,7 +332,7 @@ const queryDeclaredEquations = unstable_cache(
     return out;
   },
   ['articles-declared-equations'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: 3600, tags: [ARTICLES_CACHE_TAG] },
 );
 
 export type DeclaredFigures = {
