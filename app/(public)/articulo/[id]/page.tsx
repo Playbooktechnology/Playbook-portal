@@ -26,6 +26,8 @@ import { AdSlot } from '@/components/ads/AdSlot';
 import { splitAfterParagraph } from '@/lib/split-after-paragraph';
 import { splitBeforeAside, splitAtMidpoint } from '@/lib/split-before-aside';
 import { ArticleNewsletterCta } from '@/components/article/ArticleNewsletterCta';
+import { PlayersSpecialBody } from '@/components/article/PlayersSpecialBody';
+import { isPlayersSpecial } from '@/lib/players-special';
 import { hubForArticle, hubPath } from '@/lib/hubs';
 import {
   hubForSource,
@@ -610,6 +612,10 @@ export default async function ArticuloPage({ params, searchParams }: Props) {
   // the article foot. The chip is brand/source identity, not a tag — and
   // for a product source it now links to that product's hub, which is the
   // brand-level navigation the chip always implied.
+  // «Fin de año entre Players»: its body opens with the special's own banner,
+  // so the header skips the 16:10 cover (which still feeds cards and og:image)
+  // and shows the deck instead.
+  const playersSpecial = isPlayersSpecial(meta.id);
   const header = (
     <>
       {/* La Lana's case-file tab sits ABOVE the audited kicker→headline→
@@ -637,6 +643,7 @@ export default async function ArticuloPage({ params, searchParams }: Props) {
       </div>
       {shotStrip}
       <ArticleHeadline title={meta.title} />
+      {playersSpecial && meta.excerpt && <p className="players-deck">{meta.excerpt}</p>}
       <div className="byline article-byline">
         {/* Every story is signed (A5): the author when shown, otherwise the
             newsroom, linked to how it works. */}
@@ -660,7 +667,7 @@ export default async function ArticuloPage({ params, searchParams }: Props) {
           </span>
         )}
       </div>
-      {meta.imageUrl && (
+      {meta.imageUrl && !playersSpecial && (
         <figure className={`article-photo-wrap${lanaShell ? ' lect-exhibit' : ''}`}>
           {/* Infinitas covers wear the hub's violet duotone (CSS-only, same
               recipe as .infhub-duotone) so the photo reads as El Marcador's
@@ -849,7 +856,9 @@ export default async function ArticuloPage({ params, searchParams }: Props) {
             </p>
           )}
           <div className="article-body">
-            {htmlBody ? (
+            {playersSpecial && rawHtmlBody ? (
+              <PlayersSpecialBody html={rawHtmlBody} />
+            ) : htmlBody ? (
               splitHtml ? (
                 <>
                   <ProductHtml html={splitHtml[0]} source={article.source} />

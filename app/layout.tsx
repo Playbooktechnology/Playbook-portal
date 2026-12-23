@@ -16,6 +16,7 @@ import '../styles/header.css';
 import '../styles/hero.css';
 import '../styles/sections.css';
 import '../styles/article.css';
+import '../styles/players-special.css';
 import '../styles/cookie-notice.css';
 import '../styles/ads.css';
 import '../styles/legal.css';
