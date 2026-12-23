@@ -87,11 +87,13 @@ export type SiteContentData = {
   productHubs?: ProductHubsContent;
 };
 
-// Also cached across requests for 60s (unstable_cache, tagged so the admin
-// save action can invalidate it immediately) — every (public) route is
-// force-dynamic, so without this every page view re-ran this query even
-// though site_content (nav links, homepage sections, footer) changes only
-// when an editor saves it.
+// Also cached across requests for 1 hour (raised from 60s 2026-12-23 to fit
+// Neon's Free plan — see lib/data/articles.ts's queryPublishedArticles for
+// the full reasoning), unstable_cache, tagged so the admin save action can
+// invalidate it immediately — every (public) route is force-dynamic, so
+// without this every page view re-ran this query even though site_content
+// (nav links, homepage sections, footer) changes only when an editor saves
+// it.
 const querySiteContent = unstable_cache(
   async () => {
     const [row] = await db.select().from(siteContent).limit(1);
@@ -101,7 +103,7 @@ const querySiteContent = unstable_cache(
     return row.data as SiteContentData;
   },
   ['site-content-row'],
-  { revalidate: 60, tags: [SITE_CONTENT_CACHE_TAG] },
+  { revalidate: 3600, tags: [SITE_CONTENT_CACHE_TAG] },
 );
 
 // React's cache() dedupes this within a single request/render — several

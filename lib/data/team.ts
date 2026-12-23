@@ -11,6 +11,7 @@
 //      no entry here still renders — with a "perfil pendiente" state — since
 //      excluding a real contributor because nobody filled in their bio yet
 //      would be worse than showing an honest gap.
+import { unstable_cache } from 'next/cache';
 import { getPublicArticles } from './articles';
 import { db } from '../db/client';
 import { users } from '../db/schema';
@@ -86,6 +87,25 @@ export type TeamPageStats = {
   reachAvailable: boolean;
 };
 
+// Was a raw, uncached query run on every /equipo visit — the only place in
+// app/(public) that hit Postgres directly instead of going through the
+// unstable_cache data layer (lib/data/articles.ts, site-content.ts). Added
+// 2026-12-23, same 1-hour window as the rest of that layer, to fit Neon's
+// Free plan: registered-reader count changes slowly enough that an hour of
+// staleness on a media-kit stat is immaterial.
+const queryRegisteredReaderCount = unstable_cache(
+  async (): Promise<number | null> => {
+    try {
+      const rows = await db.select({ c: sql<number>`count(*)` }).from(users);
+      return Number(rows[0]?.c ?? 0);
+    } catch {
+      return null;
+    }
+  },
+  ['team-registered-reader-count'],
+  { revalidate: 3600 },
+);
+
 /**
  * Traction numbers for the media-kit half of the page. Both real, both
  * pulled live — never a hardcoded figure, since a stale number in sales
@@ -95,11 +115,7 @@ export type TeamPageStats = {
  */
 export async function getTeamPageStats(): Promise<TeamPageStats> {
   const [readerCount, last30] = await Promise.all([
-    db
-      .select({ c: sql<number>`count(*)` })
-      .from(users)
-      .then(rows => Number(rows[0]?.c ?? 0))
-      .catch(() => null),
+    queryRegisteredReaderCount(),
     getReachLast30Days().catch(() => null),
   ]);
   return {
