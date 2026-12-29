@@ -8,6 +8,7 @@ import { SiteMotion } from '@/components/SiteMotion';
 import { MostReadSection } from '@/components/home/MostReadSection';
 import { StillMattersSection } from '@/components/home/StillMattersSection';
 import { HomeSidebar } from '@/components/home/HomeSidebar';
+import { ReporteFemenilHomeBand } from '@/components/reportes/ReporteFemenilPromos';
 import { TopicDirectory } from '@/components/home/TopicDirectory';
 import { TopicsBar } from '@/components/home/TopicsBar';
 import { LanaExpedientesSection } from '@/components/sections/LanaExpedientesSection';
@@ -72,6 +73,9 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Reporte femenil (dic. 2026): arriba de «Último en Playbook». Se
+          apaga sola; la fecha vive en lib/reporte-femenil.ts. */}
+      <ReporteFemenilHomeBand />
       <main className="container news-section" id="noticias">
         {/* "Lo que sigue importando" moved out of a full-width band below
             this package and INTO the left column, under the hero

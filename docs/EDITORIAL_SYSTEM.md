@@ -138,6 +138,24 @@ MENORES` / `REQUIERE REEDICIÓN` / `NO PUBLICAR TODAVÍA`. Después: máximo
 cinco cambios concretos, y solo después la versión corregida — nunca
 reescribir automáticamente antes del diagnóstico.
 
+### Actualización 2026-12-06 (Guillermo Mejía): el Delta es un paso, no solo un control
+
+`moat-check.md` no estaba en el árbol compartido pese a nombrarse aquí y en
+`CLAUDE.md`; se restituyó a partir de la guía «Delta Playbook 2026». Cambios:
+
+- **Ficha Delta antes de rutear** (`publish-sourced-article`, paso 2c): noticia
+  conocida, pregunta madre, prueba bisagra, interpretación nueva, implicación,
+  evidencia que falta. Si solo da para un hecho más, la pieza es A.
+- **El borrador se presenta con formato, ficha, calificación del Moat Check y
+  la pregunta que responde cada gráfico.**
+- **Gráficos por formato:** A ninguno, B 0–1, C 2–4; sin pregunta no hay
+  gráfico (`dynamic-element-library.md` §1).
+- **Voz** (guía «La Voz de Playbook 2026»): apertura con dos hechos, lead-ins
+  que digan algo, región sin movimiento propio, Opinión sin cierre de tarea
+  (`voice-and-style.md` §4, §5, §6, §9). `check-voice.mjs` lo marca.
+
+Pendiente: `editorial-gate.md` sigue sin existir en el árbol.
+
 ## Determinístico vs. editorial
 
 El gate, el router y el Moat Check son **juicio editorial de un LLM** — se

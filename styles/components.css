@@ -26,6 +26,15 @@
 .section-link{font-size:12.5px;font-weight:500;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap;background:none;border-top:0;border-left:0;border-right:0;font-family:var(--sans);cursor:pointer;color:inherit;transition:color var(--duration-base) var(--ease-out);}
 .section-link:hover{color:var(--gray-dark);}
 
+/* ——— /temas-en-seguimiento (El Radar's index, Fase 4) ——— */
+.hilos-index-list{list-style:none;margin:0;padding:0;}
+.hilos-index-item{border-bottom:1px solid var(--rule);padding:16px 0;}
+.hilos-index-link{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:inherit;}
+.hilos-index-name{font-family:var(--serif-display);font-weight:400;font-size:19px;text-transform:uppercase;transition:color var(--duration-fast) ease;}
+.hilos-index-link:hover .hilos-index-name,.hilos-index-link:focus-visible .hilos-index-name{color:var(--green);}
+.hilos-index-count{flex:none;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--gray-txt);white-space:nowrap;}
+.hilos-index-desc{margin:4px 0 0;font-size:13px;color:var(--gray-txt);max-width:65ch;}
+
 /* .btn primario: ficha fija (--ink-fixed), siempre negra con texto blanco
    — es parte de la identidad de marca del CTA, no se invierte con el tema. */
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--ink-fixed);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:999px;white-space:nowrap;transition:transform var(--duration-base) var(--ease-out),box-shadow var(--duration-base) var(--ease-out);border:1px solid var(--ink-fixed);overflow:hidden;}

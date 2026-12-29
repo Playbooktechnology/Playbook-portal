@@ -1,0 +1,50 @@
+/* Especial «Fin de año entre Players» — ver lib/players-special.ts.
+   Todo cuelga de .players-special: no toca ningún otro artículo. */
+/* Banda blanca de orilla a orilla (la página es crema, u oscura): la sombra
+   pinta fuera de la columna y clip-path la limita a lo alto. */
+.players-special{--players-serif:var(--font-players),Georgia,serif;background:#fff;color:#000;font-family:var(--sans);padding:28px 0;margin-bottom:28px;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);}
+.article-body .players-special p{color:#000;}
+.article-body .players-special img{display:block;width:100%;height:auto;margin:0;}
+
+.article-body .players-intro > img:first-child{margin-bottom:28px;}
+.article-body .players-intro > img:last-child{margin:25px 0 44px;}
+
+.players-voice{margin:0 0 54px;}
+.article-body .players-voice h2{font-size:22px;font-weight:600;margin:18px 0 5px;color:#000;}
+.article-body .players-voice h2 + p{font-size:14px;line-height:1.5;color:#555;margin:0;}
+.article-body .players-voice h3,
+.article-body .players-closing h2{font-family:var(--sans);font-size:12px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#000;margin:28px 0 12px;}
+.article-body .players-voice blockquote{border:0;padding:0;margin:0;}
+.article-body .players-voice blockquote p{font:500 27px/1.42 var(--players-serif);margin:0;}
+.players-voice blockquote p:first-child::before{content:"«";}
+.players-voice blockquote p:last-child::after{content:"»";}
+
+.players-rec{border-left:2px solid #9AEA39;padding:2px 0 2px 24px;margin-top:30px;background:#fff;}
+.players-rec-top{display:flex;gap:26px;align-items:center;}
+.players-rec-id{min-width:0;}
+.players-covers{display:flex;gap:12px;flex:none;align-items:center;}
+.article-body .players-covers img{width:110px;height:165px;object-fit:contain;}
+.article-body .players-covers.is-pair img{width:82px;height:123px;}
+.article-body .players-rec h3.players-label{font-size:11px;letter-spacing:.15em;color:#555;margin:0 0 10px;}
+.article-body .players-rec .players-rec-title{font:500 34px/1.15 var(--players-serif);margin:0 0 9px;}
+.article-body .players-rec .players-rec-kind{font-size:14px;line-height:1.5;color:#555;margin:0;}
+.article-body .players-rec .players-rec-why{font-weight:400;text-align:justify;hyphens:auto;margin:20px 0 0;}
+.article-body .players-rec .players-rec-extras{font-size:14px;line-height:1.6;color:#555;margin:16px 0 0;}
+.players-rec-extras span{font-weight:500;}
+
+.players-closing{border-top:1px solid #E5EBF4;}
+.article-body .players-closing h2{margin-top:24px;}
+.article-body .players-closing p{font-size:16px;margin:0;}
+.article-body .players-closing p:last-child{font-size:12px;color:#666;margin-top:28px;}
+
+/* Bajada bajo el titular: solo el especial la muestra en su página. */
+.players-deck{font-size:19px;line-height:1.55;color:var(--gray-dark);margin:0 0 16px;}
+
+@media(max-width:600px){
+  .article-body .players-voice blockquote p{font-size:24px;}
+  .players-rec{padding-left:18px;}
+  .players-rec-top{gap:18px;}
+  .article-body .players-covers img{width:95px;height:143px;}
+  .players-rec-top:has(.is-pair){flex-wrap:wrap;}
+  .article-body .players-rec .players-rec-title{font-size:clamp(20px,6.4vw,27px);}
+}

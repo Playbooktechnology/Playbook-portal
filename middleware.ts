@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 // variable for a one-line import.
 import { ANON_COOKIE_NAME, signAnonId, verifyAnonCookie } from './lib/anon-cookie';
 import { findArticleIdForLegacyBlogSlug } from './lib/legacy-blog';
+import { AD_FREE_HEADER, AD_FREE_PATHS } from './lib/ad-free-paths';
 
 // Ensures every visitor has a valid signed anonymous-reader cookie before
 // they ever reach an article — this is what lets metering (lib/metering.ts)
@@ -158,6 +159,20 @@ function nonCanonicalHostRedirect(request: NextRequest): URL | null {
   return target;
 }
 
+// NextResponse.next(), más la marca de "sin anuncios" para las rutas de
+// lib/ad-free-paths.ts. Para cualquier otra ruta es exactamente
+// NextResponse.next(), salvo que el cliente haya mandado la marca.
+function next(request: NextRequest): NextResponse {
+  const adFree = AD_FREE_PATHS.has(request.nextUrl.pathname);
+  // La marca solo la pone el middleware: si un cliente la manda en otra
+  // ruta, se descarta en vez de dejarle apagar los anuncios.
+  if (!adFree && !request.headers.has(AD_FREE_HEADER)) return NextResponse.next();
+  const headers = new Headers(request.headers);
+  if (adFree) headers.set(AD_FREE_HEADER, '1');
+  else headers.delete(AD_FREE_HEADER);
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function middleware(request: NextRequest) {
   // Primero de todo: si estamos en el host equivocado, nada más de lo que
   // sigue importa — la cookie anónima se acuña en el host bueno.
@@ -190,9 +205,9 @@ export async function middleware(request: NextRequest) {
   try {
     const existing = request.cookies.get(ANON_COOKIE_NAME)?.value;
     const verifiedId = await verifyAnonCookie(existing);
-    if (verifiedId) return NextResponse.next();
+    if (verifiedId) return next(request);
 
-    const response = NextResponse.next();
+    const response = next(request);
     const id = crypto.randomUUID();
     const signed = await signAnonId(id);
     response.cookies.set(ANON_COOKIE_NAME, signed, {
@@ -205,7 +220,7 @@ export async function middleware(request: NextRequest) {
     return response;
   } catch (err) {
     console.error('[middleware] anon-cookie signing failed, serving without a cookie:', err);
-    return NextResponse.next();
+    return next(request);
   }
 }
 

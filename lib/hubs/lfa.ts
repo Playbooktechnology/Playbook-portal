@@ -62,8 +62,36 @@ const PLAZAS: HubPlaza[] = [
     team: 'Mexicas de la Ciudad de México', status: 'establecida', source: { ...KIT } },
   { city: 'Valle de México', region: 'Estado de México', state: 'México',
     team: 'Raptors del Valle de México', status: 'establecida', source: { ...KIT } },
-  // The three announced expansion markets (Mérida, Cancún, Tijuana) were
-  // pulled from the list — publisher's call, 2026-09-08. Re-add them, still
+  // Expansion franchise presented 2026-11-12, debuts in 2027 — so it sits
+  // past the yard line as 'anunciada' until it plays a season. Its stadium
+  // is not confirmed yet, which is why the city is the state, not a venue.
+  // Same `state` as Raptors: the map keeps Estado de México 'establecida'.
+  { city: 'Estado de México', region: 'Estado de México', state: 'México',
+    team: 'Toros Edomex', status: 'anunciada',
+    source: {
+      label: 'Playbook: La LFA Finsus suma a Toros Edomex (2026-11-12)',
+      url: 'https://www.playbook.la/articulo/la-lfa-finsus-suma-a-toros-edomex',
+    } },
+  // Presented 2026-12-01, debuts in 2027 at the Coliseo Maya (Universidad
+  // Anáhuac Cancún). The first of the brief's three expansion markets to
+  // become a real franchise, so it comes back with a team and a venue
+  // instead of the brief as its source.
+  { city: 'Cancún', region: 'Quintana Roo', state: 'Quintana Roo',
+    team: 'Makos de Cancún', venue: 'Coliseo Maya', status: 'anunciada',
+    source: {
+      label: 'Playbook: La LFA Finsus llega a Cancún con su novena franquicia (2026-12-01)',
+      url: 'https://www.playbook.la/articulo/la-lfa-finsus-llega-a-cancun-con-su-novena-franquicia',
+    } },
+  // The tenth franchise, named in the Draft 2027 piece (2026-12-09); debuts
+  // in 2027. Same `state` as Mexicas: the map keeps CDMX 'establecida'.
+  { city: 'Ciudad de México', region: 'CDMX', state: 'Distrito Federal',
+    team: 'Panteras de Ciudad de México', status: 'anunciada',
+    source: {
+      label: 'Playbook: El Draft de una LFA Finsus más grande (2026-12-09)',
+      url: 'https://www.playbook.la/articulo/el-draft-de-una-lfa-finsus-mas-grande',
+    } },
+  // The other two markets from the original brief (Mérida, Tijuana) stay
+  // off the list — publisher's call, 2026-09-08. Re-add them, still
   // sourced to BRIEF, the day there's something firmer to report than the
   // original brief's list of intended markets.
 ];

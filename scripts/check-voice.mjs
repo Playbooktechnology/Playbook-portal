@@ -340,6 +340,29 @@ function main() {
       for (const b of m.longOnes) flags.push(`  párrafo ${b.i + 1} de ${b.n}p: "${b.p.slice(0, 52)}…"`);
     }
 
+    // Delta / Voz tells (voice-and-style.md §4, §5, §6, §9; moat-check.md).
+    // Soft flags, added 2026-12-06 after the audit of published pieces.
+    {
+      const body = a.bodyMarkdown || '';
+      const leadIns = [...body.matchAll(/^\*\*([^*\n]{2,60}?)[:.]\*\*/gm)].map(x => x[1].trim());
+      const LABELS = /^(el anuncio|el nombramiento|la decisi[oó]n|la retirada|las cuentas|el dinero|los n[uú]meros|el precedente|el contexto|el otro frente|el movimiento|la mec[aá]nica|el impacto|el acuerdo|lo que sigue)$/i;
+      const weak = leadIns.filter(l => LABELS.test(l));
+      if (weak.length)
+        flags.push(`lead-in(s) de etiqueta: ${weak.map(l => `"${l}:"`).join(', ')} (voice-and-style.md §5: que digan algo leídos solos)`);
+      const regional = leadIns.filter(l => /^(por qu[eé] importa en m[eé]xico|para m[eé]xico|y m[eé]xico|en m[eé]xico|para latam)$/i.test(l));
+      if (regional.length)
+        flags.push(`la región tiene movimiento propio ("${regional[0]}:"); va dentro del movimiento donde aparece el actor, o no va (voice-and-style.md §9)`);
+      if (/lo que hay que (mirar|ver|seguir) es|la pregunta (previa|de fondo|real)[^.]{0,40} es\b/i.test(body))
+        flags.push('cierre de tarea ("Lo que hay que mirar es…", "la pregunta previa… es"): nombra la condición, el actor y la cifra (voice-and-style.md §6)');
+      const first = body.split(/\n\s*\n/).find(p => p.trim() && !/^[A-ZÁÉÍÓÚa-z ]{3,20}:\s/.test(p)) || '';
+      if (/(anunci[oó]|anunciaron|confirm[oó]|confirmaron|inform[oó]|informaron)\s[^.]{0,25}?el \d{1,2} de [a-z]+/i.test(first.slice(0, 220)))
+        flags.push('la apertura narra el anuncio con su fecha ("X anunció el 3 de diciembre…"): abre con el hecho y su fricción (voice-and-style.md §4)');
+      const tier = String(a.tier || a.format || '').toUpperCase();
+      const devices = (body.match(/^(Tablero|Cifra clave|Jugada|Cronolog[ií]a|Recibo|Ecuaci[oó]n|Salto|Reparto|Alineaci[oó]n|Cotizaci[oó]n|Resultados|Duelo|Serie|Venta|Cadena|Mapa|Contrato|Calendario|Votaci[oó]n|Ranking|Cascada|Perfil|Escenarios|Pir[aá]mide|Control|Alcance|Condiciones|Precedentes|Contraste):/gm) || []).length;
+      if (tier === 'A' && devices) flags.push(`formato A con ${devices} gráfico(s): la Noticia breve no lleva (dynamic-element-library.md §1)`);
+      if (tier === 'B' && devices > 1) flags.push(`formato B con ${devices} gráficos: 0 o 1, y el segundo solo si muestra algo nuevo (dynamic-element-library.md §1)`);
+    }
+
     console.log(`\n${flags.length ? '⚑' : '✓'} ${(a.title || '(sin título)').slice(0, 70)}`);
     console.log(
       `   ${m.paragraphs} párrafos · mediana ${m.medianParagraph}p/${m.medianParagraphSentences}or por párrafo/${m.medianSentence}o · antítesis ${m.negatives}`,

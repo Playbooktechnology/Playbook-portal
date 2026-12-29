@@ -30,6 +30,8 @@ export function NewsletterForm({
   buttonLabel,
   successMessage,
   placement,
+  placeholder = 'Tu correo',
+  showLabel = false,
 }: {
   formClassName: string;
   action: string;
@@ -39,6 +41,10 @@ export function NewsletterForm({
   successMessage: string;
   /** Which surface this form sits on, for reporting. */
   placement: NewsletterPlacement;
+  /** Placeholder del campo; 'Tu correo' por defecto. */
+  placeholder?: string;
+  /** Muestra la etiqueta del campo en vez de dejarla solo para lectores de pantalla. */
+  showLabel?: boolean;
 }) {
   const [hasError, setHasError] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -133,7 +139,7 @@ export function NewsletterForm({
       onSubmit={handleSubmit}
     >
       <div className="nl-fields" ref={fieldsRef}>
-        <label className="visually-hidden" htmlFor={emailId}>
+        <label className={showLabel ? 'nl-label' : 'visually-hidden'} htmlFor={emailId}>
           {emailLabel}
         </label>
         <input
@@ -141,8 +147,8 @@ export function NewsletterForm({
           name="email"
           type="text"
           inputMode="email"
-          placeholder="Tu correo"
-          aria-label={emailLabel}
+          placeholder={placeholder}
+          aria-label={showLabel ? undefined : emailLabel}
           autoComplete="email"
           required
           onInput={() => setHasError(false)}

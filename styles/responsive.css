@@ -236,9 +236,16 @@
    found the header overflowing from 1400px (51px) down to 1px at 1500px —
    the whole laptop band between the old bound and where the roomy row now
    fits. The new bound keeps ~55px of margin past the last overflowing
-   width instead of landing on it. */
-@media(min-width:1181px) and (max-width:1559px){
-  .nav{gap:14px;padding-left:18px;padding-right:18px;}
+   width instead of landing on it.
+   Raised to 1679px on 2026-12-02, same method: the "Reportes" tab
+   (lib/reporte-femenil.ts) overflowed the row by 118px at 1181px and up
+   to 95px around 1600px. Fixed with its NUEVO tag as an out-of-flow badge
+   (styles/reportes.css), tighter zone rules and triggers, gap 14px->8px
+   and a narrower search at 1181-1260px; a 1181-1940px sweep in 10px steps
+   on production with this CSS found zero overflow. */
+@media(min-width:1181px) and (max-width:1679px){
+  .nav{gap:8px;padding-left:18px;padding-right:18px;}
+  .nav-zones .navmenu-trigger{padding-left:7px;padding-right:7px;}
   .nav-links{gap:17px;font-size:13px;}
   .brand img{height:44px;}
   header.topbar.is-scrolled .brand img{height:38px;}
@@ -248,6 +255,10 @@
   .nav-search:focus-within input{width:132px;}
   .nav-link-infinitas{margin-left:6px;}
   #nav-cta{padding-left:14px;padding-right:14px;font-size:12.5px;}
+}
+@media(min-width:1181px) and (max-width:1260px){
+  .nav-search input{width:84px;}
+  .nav-search:focus-within input{width:110px;}
 }
 
 /* ——— Touch tap targets ———

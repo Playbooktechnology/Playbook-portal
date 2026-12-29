@@ -56,6 +56,50 @@ file page for the league level too: a minor-league or spring-training frame
 is not "a partido de MLB", and say so when offering one. A previously used
 cover is the fallback, not the first option.
 
+**When Commons and Flickr are blocked, the team's own news pages are the next
+source** (2026-11-05, FSG × Cadillac F1). From this container, the API, the
+thumbnails and the browser all got 429 from upload.wikimedia.org, and
+live.staticflickr.com answered "CIDR range blocked". That left two CC BY-SA
+race frames nobody could look at. The team's site (cadillacf1team.com) gave
+race-weekend photos through each report's `og:image`, all agency-free, and
+the editor picked one of them. Credit it as "Foto: <team>". Two things to
+check. A Contentful URL takes `?w=1600&fm=jpg&q=80` but never upscales, so a
+file named `…_1200px.jpg` stays at 1200 and the label must say so. And
+reports that share a slug prefix will overwrite each other if you name local
+files by prefix.
+
+**When curl gets 429 from Wikimedia, try the browser** (2026-11-10, Athletic
+× Unique Box). Every `curl` to `upload.wikimedia.org` returned 429, but a
+Playwright page loading the same thumbnail URLs got them on the first try
+(`page.goto(url)` and save `response.body()`). That gave three Commons
+covers checked against the contact sheet, not offered blind. It is not
+reliable: a fourth file fetched a minute later hit 429 in the browser too.
+Fetch in one batch, at most a few seconds apart, and keep the files.
+
+**Offer four or five covers on the first pass, not three** (publisher,
+2026-11-05 to 11-10: *"busca más opciones de portada"* on the Nadal, USOPC
+and College Football Playoff runs, and *"dame más opciones de imágenes"* on
+Ollamani). Each time, the pick came from the second batch: the Indiana
+Rose Bowl celebration for the CFP, the Team USA boat on the Seine for the
+USOPC. The first draft should cover the shapes the editor reaches for: a
+celebration or moment of the event itself, live game action, the venue full
+of people, and one frame tied to the story's mechanism (on-campus games →
+a campus stadium). On the CFP run, DVIDS had all four of those within one
+search.
+
+**An official site is not proof a photo is free** (2026-11-05, USOPC × private
+investors). The first covers for this piece came from teamusa.com /
+usopc.org, offered as "Foto: USOPC". The site's own markup credits its
+Paris 2024 shots "Photo by Getty Images", and the editor had to ask for
+other options. Before offering a federation's or committee's image, grep
+the page for "Getty", "AP" or "Reuters". Team USA, like many NOCs, licenses
+agency work. US government photos are public domain and agency-free. For
+any US team at a big event, look on DVIDS (dvidshub.net, Army and military
+photographers). Its pages load from this container when Commons won't, and
+`…/thumbs/photos/<yymm>/<id>/2000w_q95.jpg` gives 2000 px. The Paris 2024
+Team USA boat on the Seine was there, credited "Foto: <photographer> /
+U.S. Army".
+
 ### When the article body won't load, the image usually still will
 
 (2026-08-12, on the Lakers sale, where the ESPN primary returned an empty body
@@ -84,7 +128,12 @@ Credit the outlet whose image it is (`"Foto: Sportico"`), and prefer
 commercial competitor's CDN — the credit is what the site's takedown clause
 rests on, and a copy under `public/assets/img/` cannot break when they move a
 path. Self-hosted covers only resolve once the asset is on `main`, so push it
-before the article references it.
+before the article references it. **Pushing is not enough. Wait until the asset URL returns 200 before
+publishing.** A deploy usually takes 1 to 3 minutes. On 2026-11-12 the
+Futures piece went live while its cover still returned 404, because the wait
+loop timed out silently and the publish command ran anyway. Gate the publish
+on the 200 (`until [ $(curl -s -o /dev/null -w '%{http_code}' URL) = 200 ]`),
+not on a fixed number of retries.
 
 **Check you actually have a path to `main` before choosing self-hosting**
 (2026-09-15, publish-sourced-article, the DAZN leadership-reshuffle piece). A
@@ -141,6 +190,33 @@ of **only the finalist** with `curl --retry 3 --retry-delay 20
 limit is short-lived and one patient retry usually clears it. If it does not,
 the API record is enough to publish on, and the run report says the photo was
 verified from its file record rather than on screen.
+
+### For a small club, look for its own photos in local press credits
+
+(2026-11-17, Atlético FC de Guayaquil.) There was nothing on Commons for a club
+founded in 2022. The club's own site did not respond, and the bigger club's site
+(Atlético de Madrid) blocked automated access. What worked: read the photo
+credits on local coverage of its latest milestone (promotion, title).
+Ecuadorian magazine Vistazo had two photos credited "Foto: Atlético FC", which
+are the club's own photography and usable under the rule above. Check each
+outlet's caption or credit line. Skip any photo without a credit, and any
+credited to an agency (API, EFE, AFP). A crest-only composite is the fallback,
+not the first offer.
+
+### For recent events, browse the season category, not keyword search
+
+(2026-11-17, Modelo × NCAA.) Commons MediaSearch for "March Madness 2026",
+"2026 NCAA Final Four" and "college basketball 2025" returned nothing usable.
+The editor asked whether there really was no recent game photo. The category
+page `Category:2025–26 NCAA Division I men's basketball season` had dozens:
+public-domain U.S. Air Force photos of the First Four, and CC BY-SA photos from
+a fan blog (MGoBlog) of the champion's Final Four and Elite Eight. File names
+like `260317-F-QL361-1002` or `MGC Elite08-TenVol 2026 0061` never match a
+keyword query. For any league or season, open the season or event category
+(`Category:<season> <league> season`, `Category:<Team A> vs. <Team B> (<date>)`)
+before deciding nothing exists. A fan blog's Flickr upload is fine when Commons
+shows a passed license review (FlickreviewR). Credit the photographer named on
+the file page.
 
 ### Wikimedia is one option, not the default
 
@@ -286,6 +362,25 @@ search starts, §1). When the protagonist's own photo of the same moment exists,
 it is the recommendation; if the outlet's is clearly better, show both in the
 draft presentation, say which carries less rights risk, and let the human
 choose.
+
+**A photo the editor finds on social media still needs its credit traced**
+(2026-11-12, Futures Basketball League). The editor sent a LinkedIn post from
+Sports Business Journal with a strong photo of LeBron James and Kevin Durant at
+Paris 2024. A LinkedIn image carries no credit, so open the outlet's own article:
+SBJ's credited the photo to Getty Images. Trade outlets (SBJ, Sportico, Front
+Office Sports) and wires license most player photography from Getty, AP or
+Reuters, so assume a player photo in their posts is agency work until the
+credit line says otherwise. Tell the editor why it can't run and offer the
+closest free alternative.
+
+**When no free photo shows two people together, a diptych is an option.**
+On that run Commons had no Paris 2024 photo of both players together, but it
+had one of each, taken at the same Games by the same photographer. Two
+portrait crops side by side made a 1600×900 cover that was close to the photo
+the editor wanted, and it was the one chosen. Use two shots that match in
+event, light and framing, credit the photographer once ("Fotos: …"), and
+check that the license allows a derivative (CC BY and CC BY-SA do).
+Self-host the composite, since it exists only as our file.
 
 ### The competitor exclusion — never 2Playbook, Récord, Estadio or Mediotiempo
 
@@ -452,6 +547,18 @@ extend the background on all four sides; that survived the zoom intact. Bump the
 filename (`-v2`) when replacing a published asset, so the CDN doesn't keep
 serving the first one.
 
+**A group photo with no room above the heads needs headroom added**
+(2026-11-12, Mundial Femenil 2031 bid). The FMF photo of four federation
+presidents was cropped to 16:9 with the heads near the top edge. Live, the
+16:10 frame and the zoom cut every head except the shortest one, and the
+editor caught it. The fix was a 16:10 canvas with the photo moved down about
+70 px (on 731), and the strip above it filled with a smooth gradient in the
+wall's own color, feathered into the photo. Two fills failed. Mirroring the
+top rows showed reflected heads at the edge, and tiling a head-free patch of
+wall repeated visibly. Before re-publishing, simulate the crop and check
+every head, not just the first one. If one head sits within about 10% of the
+top edge, it will be cut.
+
 **Some club image servers crop for you, so check before self-hosting**
 (2026-11-04, the Nadal / Real Madrid board piece). `assets.realmadrid.com`
 runs Adobe Scene7, which accepts `?wid=1600&hei=1000&fit=crop&align=0,-0.97`:
@@ -463,6 +570,49 @@ head first. That URL is the
 `imageUrl` directly, with no asset to push to `main`. Any `…/is/image/…` URL is
 the same Scene7 setup; `align` runs from -1 (top/left) to 1 (bottom/right).
 Simulate the zoom on the returned file before publishing.
+
+**When the story is a sponsor leaving, the cover shows the sponsor on the
+shirt** (2026-11-19, Flamengo/Betano). The first pass offered the club's
+photos from this week; the editor asked for Betano on the front of the shirt.
+Photos taken after the sponsor left no longer carry the logo, so go back to
+the club's own match reports from before the change (on flamengo.com.br, the
+2026 Brasileirão wins at the Maracanã from March and April). Lead with the
+shot where the logo reads largest. Those match-report photos are served at
+760 px at most (no `large_` variant), so upscale to 1280x800 with Lanczos and
+a light unsharp mask, add headroom with a blurred fill, and tell the editor
+the result is softer than a full-resolution original.
+
+**When the editor points at another outlet's composite cover, rebuild it from
+the company's own assets** (2026-11-19, Nike Investor Day). The editor asked for
+a cover like Sportico's: the CEO cut out beside the swoosh. Never reuse the
+outlet's image, since its portrait is usually agency. Nike's site has an
+official portrait (`about.nike.com/en/company/people/<name>`) and many more
+in its magazine pieces, and the plan's release carries the logos on black.
+The layout that worked: the portrait on the left 760 px with a 180 px feathered
+right edge, then the logo on a flat panel. Make the logo crisp by upscaling it
+3x, blurring lightly and thresholding it into an alpha mask. Credit "Foto e
+imagen: Nike". When the portrait has the head near the top, pad the
+background upward before cropping.
+
+**Manchester City: the owner group's site has the club's photos in full
+resolution** (2026-11-19, Apollo/CFG piece). `mancity.com` returns 403 to
+automated requests; don't push past it. `cityfootballgroup.com` serves City's
+own match and trophy photos through Wix. Take the `_media/<id>~mv2.jpg` part
+of any image URL and drop the `/v1/fill/...` suffix to get the original
+(4000–8600 px). Credit "City Football Group". Commons has no licensed photo of
+Sheikh Mansour at a City match. When the editor wants the owner tied to the
+club, pair his free portrait with one of those club photos in a diptych, and
+say why you did it that way.
+
+**When the brand's press page is blocked, ask the editor for the file, and
+read Drive links directly** (2026-11-19, F1/WHOOP). whoop.com and
+corp.formula1.com return 403/475 to automated requests. The release image is
+on Business Wire (`mms.businesswire.com/media/<release>/en/<id>/<n>/<file>`),
+but that host fails from this container with HTTP/2 errors and 502s. Its
+syndications (Business Upturn, UNI India) carry only the logo. After one try,
+don't keep retrying: ask the editor to download the image and share it.
+A Drive share link downloads with
+`https://drive.google.com/uc?export=download&id=<id>`. Credit "Foto: <brand>".
 
 ---
 

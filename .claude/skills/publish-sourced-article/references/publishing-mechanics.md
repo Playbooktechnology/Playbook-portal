@@ -40,6 +40,11 @@ Never run Step 9 without an explicit yes in this session. No exceptions, no
      previa"*). An HTML file sent with `SendUserFile` did not open for the
      publisher in the app; the same file published as an Artifact did.
      Republish the same file path for each revision so the link stays put.
+   - **Above the draft, four lines the editor reads first** (Guillermo Mejía,
+     2026-12-06): the format chosen (A/B/C) and why; the Delta ficha
+     (`moat-check.md` §1) in its six lines; the Moat Check grade; and one line
+     per device saying which question it answers. If the honest format is A,
+     say what would be needed for B instead of padding the piece.
    - **Three or four title options**, the recommended one first, following
      `voice-and-style.md` §3 (searchable protagonist and event up front).
    - **Two or three cover options** (`images.md`), each labeled in the
@@ -170,6 +175,18 @@ npx tsx --env-file=.env.local scripts/update-article.ts <fix.json> --dry-run
 A change to the article's facts also carries a dated update note placed just
 before the Opinión: see `format-tiers.md`, "The update note on a published
 article".
+
+**When the row has no markdown on hand, compare the round-trip by content,
+not by bytes** (2026-11-06, Fox × Roku back-link on the September DOJ piece).
+Rebuild `bodyMarkdown` from `body_json` (paragraphs and headings; marks
+`bold` → `**`, `italic` → `*`, `link` → `[t](href)`), run it back through
+`markdownToTipTap`, and compare. Postgres `jsonb` stores object keys in its
+own order (`{"text","type"}` comes back where the converter writes
+`{"type","text"}`), so a plain `JSON.stringify` compare reports a mismatch on
+every node even when nothing differs. Sort the keys recursively before you
+compare. Only a mismatch that survives that comparison is a reason not to
+run the update. Keep the rebuild helper outside `scripts/`, or delete it
+afterwards; it is a one-off, not a tool.
 
 This is also the tool for the overlap check's outcome B.
 

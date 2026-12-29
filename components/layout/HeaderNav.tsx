@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { REPORTE_FEMENIL_PATH } from '@/lib/reporte-femenil';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -187,16 +188,6 @@ export function HeaderNav({
           <div className="navmenu-group">
             <p className="navmenu-group-head">Publicaciones</p>
             {productItems}
-            {/* Not a publication: a data destination Playbook builds. Listed
-                here by the publisher's call (2026-09-23) rather than as a
-                header tab, which the header had no width for. No chip: it
-                has no product identity token. */}
-            <Link className="navmenu-item" href="/marcador">
-              <span className="navmenu-item-body">
-                <span className="navmenu-item-name">El Marcador de Negocios</span>
-                <span className="navmenu-item-desc">Los acuerdos comerciales del deporte, semana a semana</span>
-              </span>
-            </Link>
           </div>
           {sectionLinks.length > 0 && (
             <div className="navmenu-group navmenu-group-secondary">
@@ -223,6 +214,13 @@ export function HeaderNav({
         <NavMenu label="Temas" wide panelClassName="is-temas">
           <TopicsPanel />
         </NavMenu>
+
+        {/* Reportes (2026-12-02): por ahora un solo reporte, así que es una
+            pestaña directa como LFA, no un menú. Antes de la regla porque es
+            algo que Playbook hace, no una alianza. */}
+        <Link className="navmenu-trigger" href={REPORTE_FEMENIL_PATH}>
+          Reportes<span className="nav-new">NUEVO</span>
+        </Link>
 
         {/* The standing rule is the structural signal that what follows is
             a different KIND of destination, not another peer link. */}
@@ -292,15 +290,16 @@ export function HeaderNav({
                 {product.name}
               </Link>
             ))}
-            <Link className="nav-drawer-link" href="/marcador" onClick={close}>
-              El Marcador de Negocios
-            </Link>
             {sectionLinks.map(link => (
               <a className="nav-drawer-link nav-drawer-sub" key={link.href} href={sectionHref(link.href)} onClick={close}>
                 {link.label}
               </a>
             ))}
           </section>
+
+          <Link className="nav-drawer-link" href={REPORTE_FEMENIL_PATH} onClick={close}>
+            Reportes<span className="nav-new">NUEVO</span>
+          </Link>
 
           <section className="nav-drawer-zone">
             <h2 className="nav-drawer-head">Alianzas</h2>

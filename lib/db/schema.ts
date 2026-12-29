@@ -164,6 +164,16 @@ export const articles = pgTable(
     // nullable — migration 0015 (IF NOT EXISTS).
     substantiveUpdateAt: timestamp('substantive_update_at', { withTimezone: true }),
     substantiveUpdateNote: text('substantive_update_note'),
+    // El Radar (2026-12-16): el hilo al que pertenece la nota, uno de los
+    // `id` activos en data/hilos.json, o null. Null es el estado normal de
+    // la mayoría de las notas, igual que tagsProperty — no toda nota entra
+    // en un hilo en seguimiento. Cuando el editor lo fija a mano
+    // (publish-sourced-article lo propone, nunca lo fuerza), gana sobre la
+    // asignación automática por reglas de lib/hilos.ts; ver ese archivo.
+    // No hay FK a hilos.json porque ese archivo vive en el repo, no en la
+    // base — lib/hilos.ts valida en memoria y avisa (sin romper el build)
+    // si una nota trae un hilo que ya no existe.
+    hilo: text('hilo'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: uuid('updated_by').references(() => editors.id, { onDelete: 'set null' }),

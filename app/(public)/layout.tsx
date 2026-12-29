@@ -1,4 +1,5 @@
 import { Header } from '@/components/layout/Header';
+import { ReporteFemenilTopBar } from '@/components/reportes/ReporteFemenilPromos';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { HeaderScrollEffect } from '@/components/layout/HeaderScrollEffect';
@@ -127,6 +128,7 @@ export default async function PublicLayout({ children }: { children: React.React
           on every public page, same as every other page-level skip-link
           before it was moved out. */}
       <a className="skip-link" href="#main-content">Saltar al contenido</a>
+      <ReporteFemenilTopBar />
       <Header />
       <div id="main-content">{children}</div>
       <Footer />
