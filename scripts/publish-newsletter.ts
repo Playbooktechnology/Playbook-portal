@@ -29,6 +29,7 @@ import { proposeDealDraftForArticle } from '../lib/data/deal-drafts';
 import { scoreFromBoleta, trackFor, type Boleta } from '../lib/rank';
 import { TIPTAP_EXTENSIONS } from '../lib/tiptap-extensions';
 import { slugify } from '../lib/slugify';
+import { notifySite } from './notify-site';
 import { validateTags, formatTagIssues, REQUIRED_PROPERTY_BY_SOURCE } from '../lib/taxonomy';
 import { buildIndex, rank } from './find-duplicates.mjs';
 import { analyseDraftDevices } from './check-draft-devices';
@@ -552,6 +553,7 @@ async function main() {
   console.log(
     `[publish] done: ${okCount} published, ${dupCount} duplicate/skipped, ${dryCount} dry-run, ${results.length} total`,
   );
+  if (okCount > 0) await notifySite(`${okCount} published`);
 }
 
 // Guarded so other scripts (e.g. scripts/backfill-article-standards.ts) can

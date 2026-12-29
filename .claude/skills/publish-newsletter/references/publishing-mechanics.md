@@ -14,6 +14,21 @@ insert script uses Neon's HTTP driver. **Don't try to reconnect it to
 `lib/db/client.ts`'s `pg` Pool** — that is TCP-only, works on Vercel, and does
 not work from a sandboxed agent session.
 
+
+**`PLAYBOOK_SECRET` makes a publish show up at once** (2026-12-29). After a
+real write, `publish-newsletter.ts` and `update-article.ts` call
+`scripts/notify-site.ts`, which POSTs to `/api/revalidate` on the live site so
+it drops its cached article list. The list cache is one hour since the Neon
+transfer outage (`lib/data/articles.ts`, `LIST_REVALIDATE_SECONDS`), so the
+outcome line matters when verifying:
+
+- `[notify-site] cache cleared`: listings already show the change.
+- `[notify-site] … answered HTTP 401` (or any warning): the row is written
+  and the article's own URL works, but the homepage, archive and hubs can take
+  up to an hour. Verify on the article URL, not on a listing, and say so in
+  the report. Never re-run the publish to "push" it: that inserts nothing new
+  and only burns the overlap check.
+
 ---
 
 ## Publish

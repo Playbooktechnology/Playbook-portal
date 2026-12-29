@@ -3,13 +3,13 @@
 // this is called directly from a Server Component already gated by
 // app/admin/(protected)/layout.tsx's guard). One simplification over
 // legacy: the top-articles panel maps event ids to titles via
-// getAllArticlesForAdmin() (direct DB read) instead of legacy's
+// getArticleTitlesForAdmin() (direct DB read, no bodies) instead of legacy's
 // `fetch(${siteUrl}/articles.json)` self-HTTP-call, which only existed
 // because that serverless function had no direct database access.
 import * as vercelAnalytics from './vercel-analytics';
 import * as ga4Analytics from './ga4-analytics';
 import * as firstParty from './first-party-analytics';
-import { getAllArticlesForAdmin } from './data/articles';
+import { getArticleTitlesForAdmin } from './data/articles';
 import { articlePath } from '@/lib/article-url';
 
 // Which source actually answered — the UI words its numbers differently
@@ -126,7 +126,7 @@ async function topArticlesPanel(): Promise<TopArticlesPanel> {
   }
   if (!rows.length) return { available: true, items: [], error: null };
 
-  const pool = await getAllArticlesForAdmin().catch(() => []);
+  const pool = await getArticleTitlesForAdmin().catch(() => []);
   const byId = new Map(pool.map(a => [a.id, a]));
 
   const items = rows

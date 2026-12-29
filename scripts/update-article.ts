@@ -35,6 +35,7 @@ import type { JSONContent } from '@tiptap/core';
 import { articles } from '../lib/db/schema';
 import { TIPTAP_EXTENSIONS } from '../lib/tiptap-extensions';
 import { markdownToTipTap } from './publish-newsletter';
+import { notifySite } from './notify-site';
 
 // Same HTTP-driver rationale as scripts/publish-newsletter.ts: this runs from
 // environments whose egress only permits HTTPS, not the raw TCP the app's pg
@@ -96,6 +97,7 @@ async function main() {
   const path = process.argv[2];
   if (!path) throw new Error('usage: update-article.ts <path-to-json> [--dry-run]');
   const entries = JSON.parse(await readFile(path, 'utf8')) as Entry[];
+  let written = 0;
 
   for (const entry of entries) {
     const id = await resolveId(entry);
@@ -139,9 +141,11 @@ async function main() {
         .update(articles)
         .set({ ...patch, updatedAt: sql`now()` })
         .where(eq(articles.id, id));
+      written++;
     }
     console.log(`[${dryRun ? 'dry' : 'ok'}] ${id}: ${touched.join(', ')}`);
   }
+  if (written > 0) await notifySite(`${written} updated`);
 }
 
 main();
