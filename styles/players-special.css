@@ -48,3 +48,31 @@
   .players-rec-top:has(.is-pair){flex-wrap:wrap;}
   .article-body .players-rec .players-rec-title{font-size:clamp(20px,6.4vw,27px);}
 }
+
+/* Segunda entrega: sorpresa 2026 / predicción 2027 (players-special--answers).
+   Nombre y cargo ya vienen en el banner: quedan solo para lectores de pantalla. */
+.article-body .players-special--answers .players-voice > h2,
+.article-body .players-special--answers .players-voice > h2 + p{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.article-body .players-special--answers .players-voice > img:first-child{margin-bottom:25px;}
+.players-special--answers .players-voice{margin-bottom:48px;}
+.players-answer{padding:0 16px;}
+.players-answer + .players-answer{margin-top:30px;}
+.article-body .players-answer .players-category{font:700 14px/1.3 var(--sans);letter-spacing:.02em;text-transform:none;color:#356B0E;margin:0 0 12px;}
+.article-body .players-answer h3.players-headline{font:600 28px/1.18 var(--players-serif);letter-spacing:-.15px;text-transform:none;color:#000;margin:0 0 16px;}
+.article-body .players-answer blockquote.players-testimony p{font:400 17px/1.65 var(--sans);color:#262C23;margin:0;}
+.article-body .players-answer blockquote.players-testimony p + p{margin-top:16px;}
+.article-body .players-answer blockquote.players-direct-quote p{font:600 28px/1.18 var(--players-serif);color:#000;margin:0;}
+.players-special--answers .players-voice blockquote p:first-child::before,
+.players-special--answers .players-voice blockquote p:last-child::after{content:none;}
+.article-body .players-special--answers .players-closing p a{color:#356B0E;}
+.article-body .players-special--answers .players-closing h2{font:700 21px/1.35 var(--sans);letter-spacing:0;text-transform:none;margin:24px 0 10px;}
+.article-body .players-special--answers .players-closing p:first-child{margin-top:22px;}
+.article-body .players-special--answers .players-closing p + h2 + p{margin-bottom:12px;}
+@media(max-width:600px){
+  .players-answer{padding:0 9px;}
+  .article-body .players-answer .players-category{font-size:13px;}
+  .article-body .players-answer h3.players-headline,
+  .article-body .players-answer blockquote.players-direct-quote p{font-size:24px;}
+  .article-body .players-answer blockquote.players-testimony p{font-size:16px;}
+  .players-special--answers .players-voice{margin-bottom:40px;}
+}
