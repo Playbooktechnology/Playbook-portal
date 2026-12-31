@@ -83,11 +83,24 @@ const LIST_COLUMNS = {
   updatedBy: articles.updatedBy,
 } as const;
 
-// Also caches the query result itself for 60s across requests (tagged so an
-// editor's publish/save/archive invalidates it immediately via
-// revalidateTag) — every (public) route is force-dynamic (see that layout's
-// comment for why), so without this every page view, sitemap crawl, and RSS
-// fetch re-ran this query from scratch, with nothing shared between them.
+// Also caches the query result itself across requests (tagged so an editor's
+// publish/save/archive invalidates it immediately via revalidateTag) — every
+// (public) route is force-dynamic (see that layout's comment for why), so
+// without this every page view, sitemap crawl, and RSS fetch re-ran this query
+// from scratch, with nothing shared between them.
+//
+// One hour, not one minute (2026-12-29). The window used to be 60s because
+// the publish scripts wrote straight to Postgres with no way to invalidate
+// the tag, so a minute was the delay a script publish could live with. With
+// steady traffic (readers plus crawlers) that meant re-sending the whole list
+// (~1.4 MB at ~700 rows) from Neon up to 1,440 times a day, which exhausted
+// the free plan's 5 GB network transfer in about three days. Every writer now
+// invalidates the tag itself: the CMS (lib/actions/admin.ts), the Make.com
+// webhook (app/api/update-articles) and the scripts, through
+// app/api/revalidate (scripts/notify-site.ts). The hour is only the backstop
+// for a write whose notification failed.
+export const LIST_REVALIDATE_SECONDS = 3600;
+
 const queryPublishedArticles = unstable_cache(
   async () => {
     // listed=false (Article's counterpart to Hub.listed, schema.ts) is the
@@ -124,7 +137,7 @@ const queryPublishedArticles = unstable_cache(
     }));
   },
   ['articles-published-list'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: LIST_REVALIDATE_SECONDS, tags: [ARTICLES_CACHE_TAG] },
 );
 
 // Mirrors the legacy architecture on purpose: legacy/js/articles.js fetched
@@ -268,7 +281,7 @@ const queryDeclaredCifras = unstable_cache(
     return out;
   },
   ['articles-declared-cifras'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: LIST_REVALIDATE_SECONDS, tags: [ARTICLES_CACHE_TAG] },
 );
 
 // Ecuación (2026-10-27): the third source of a story's figure, for stories
@@ -320,7 +333,7 @@ const queryDeclaredEquations = unstable_cache(
     return out;
   },
   ['articles-declared-equations'],
-  { revalidate: 60, tags: [ARTICLES_CACHE_TAG] },
+  { revalidate: LIST_REVALIDATE_SECONDS, tags: [ARTICLES_CACHE_TAG] },
 );
 
 export type DeclaredFigures = {
@@ -559,6 +572,14 @@ export async function getAllArticlesForAdmin(): Promise<Article[]> {
   return rows
     .map(row => ({ ...row, source: normalizeSource(row.source) }))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+// Admin-only, metadata for labelling rows that carry just an article id
+// (the analytics Top artículos panel). Same status scope as
+// getAllArticlesForAdmin, without the two body columns: a title lookup has
+// no reason to pull every TipTap document and rendered body from Neon.
+export async function getArticleTitlesForAdmin(): Promise<Pick<Article, 'id' | 'title' | 'publication'>[]> {
+  return db.select({ id: articles.id, title: articles.title, publication: articles.publication }).from(articles);
 }
 
 export { rankArticles, selectHero };

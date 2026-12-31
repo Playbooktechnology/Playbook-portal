@@ -80,9 +80,13 @@ const roboto = Roboto({
   preload: false,
 });
 
+// Variable, not a static weight list (2026-12-29). Google Fonts started
+// answering the static request (wght@400;500;600;700;800) intermittently with
+// extensionless /l/font?kit= URLs, which next/font 15.5's loader cannot parse
+// (`/\.(woff2|…)$/.exec(url)[1]` on null), failing ~1 build in 8. The variable
+// request (wght@100..900) returns plain .woff2 files and covers 400–800.
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
   display: 'swap',
 });

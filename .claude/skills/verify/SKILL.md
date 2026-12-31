@@ -122,10 +122,13 @@ under tsx's CJS output for a bare `.ts`.
 
 ## Content does not appear instantly
 
-- `getAllArticles` is `unstable_cache(..., { revalidate: 60 })`. A row
-  inserted directly into Postgres shows on the article page immediately (that
-  path is uncached) but takes up to a minute in listings, the homepage and the
-  sitemap.
+- `getAllArticles` is `unstable_cache(..., { revalidate: LIST_REVALIDATE_SECONDS })`,
+  one hour since 2026-12-29 (the 60s window exhausted Neon's free transfer
+  allowance). The CMS, the Make.com webhook and the publish scripts (through
+  `POST /api/revalidate`, `scripts/notify-site.ts`) invalidate the tag on
+  every write, so listings normally update at once. If a script prints a
+  `[notify-site]` warning, the article page still works immediately but
+  listings, the homepage and the sitemap can take up to an hour.
 - `/feed.xml` additionally sends `Cache-Control: max-age=300`, so RSS lags ~5
   minutes behind.
 
